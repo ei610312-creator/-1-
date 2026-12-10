@@ -61,13 +61,13 @@
     flex-wrap: wrap; align-items: center;
   }
 
-  .total-all-box {
-    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;
+  .surplus-total-box {
+    background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px;
     padding: 12px 14px; margin-bottom: 15px;
   }
-  .total-all-header {
+  .surplus-total-header {
     display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 10px; font-weight: bold; color: var(--primary); font-size: 0.95rem;
+    margin-bottom: 10px; font-weight: bold; color: #166534; font-size: 0.98rem;
   }
 
   .fixed-rate-box {
@@ -77,13 +77,14 @@
   }
 
   .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  table { width: 100%; border-collapse: collapse; background: white; font-size: 0.85rem; }
+  table { width: 100%; border-collapse: collapse; background: white; font-size: 0.84rem; }
   th, td { padding: 8px 6px; border: 1px solid var(--border); text-align: center; }
   th { background: #e2e8f0; font-weight: bold; white-space: nowrap; }
   tr:nth-child(even) { background: #f8fafc; }
   
-  .paid-btn { padding: 6px 8px; border-radius: 5px; border: none; cursor: pointer; font-weight: bold; min-width: 85px; font-size: 0.8rem; }
+  .paid-btn { padding: 6px 8px; border-radius: 5px; border: none; cursor: pointer; font-weight: bold; min-width: 78px; font-size: 0.8rem; }
   .is-paid { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .partial-paid { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
   .not-paid { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
   
   .elev-toggle { padding: 5px 6px; border-radius: 4px; border: 1px solid #cbd5e1; cursor: pointer; font-size: 0.8rem; white-space: nowrap; }
@@ -97,8 +98,9 @@
   }
   .wa-btn.receipt { background: #128C7E; }
 
-  input.inline-edit { width: 100%; min-width: 105px; border: 1px solid #e2e8f0; border-radius: 4px; background: #fff; text-align: center; padding: 5px; font-size: 0.85rem; }
+  input.inline-edit { width: 100%; min-width: 100px; border: 1px solid #e2e8f0; border-radius: 4px; background: #fff; text-align: center; padding: 5px; font-size: 0.85rem; }
   input.inline-edit:focus { border: 1px solid var(--secondary); outline: none; }
+  input.pay-input { width: 78px; border: 1px solid #94a3b8; border-radius: 4px; text-align: center; padding: 5px; font-weight: bold; font-size: 0.85rem; }
 </style>
 </head>
 <body>
@@ -117,7 +119,7 @@
 
 <div class="container">
 
-  <!-- ==================== 1. دفتر الصيانة الشهري (108 شقة فقط - كل شهر منفصل) ==================== -->
+  <!-- ==================== 1. دفتر الصيانة الشهري (108 شقة فقط - كل شهر منفصل + سداد جزئي/رصيد) ==================== -->
   <div id="maintenance" class="section active">
     <div class="card">
       <div class="month-banner">
@@ -151,8 +153,8 @@
         </select>
         <select id="statusFilter" onchange="renderMaintenance()">
           <option value="all">الكل</option>
-          <option value="unpaid">لم يدفع فقط</option>
-          <option value="paid">تم الدفع فقط</option>
+          <option value="unpaid">عليه متبقي / لم يدفع</option>
+          <option value="paid">خالص الشهر</option>
         </select>
         <input type="text" id="searchApt" placeholder="بحث برقم الشقة أو الاسم..." onkeyup="renderMaintenance()" style="flex:1; min-width:150px;">
       </div>
@@ -163,7 +165,7 @@
           <div class="val" id="m-collected">0 ج.م</div>
         </div>
         <div class="stat-box red">
-          <h3>المتبقي (لم يُحصّل)</h3>
+          <h3>المتبقي على الشقق</h3>
           <div class="val" id="m-remaining">0 ج.م</div>
         </div>
         <div class="stat-box">
@@ -171,7 +173,7 @@
           <div class="val" id="m-target">0 ج.م</div>
         </div>
         <div class="stat-box orange">
-          <h3>الشقق المسددة</h3>
+          <h3>الشقق الخالصة</h3>
           <div class="val" id="m-count">0 / 108</div>
         </div>
       </div>
@@ -184,8 +186,10 @@
               <th>الاسم</th>
               <th>رقم الواتساب</th>
               <th>الأسانسير</th>
-              <th>المبلغ</th>
-              <th>الحالة</th>
+              <th>المقرر</th>
+              <th>المدفوع</th>
+              <th>عليه / له</th>
+              <th>سداد كامل</th>
               <th>واتساب</th>
             </tr>
           </thead>
@@ -195,9 +199,9 @@
     </div>
   </div>
 
-  <!-- ==================== 2. المصروفات والخزينة ==================== -->
+  <!-- ==================== 2. المصروفات والفائض (كل شهر يخصم من نفسه + خانة تجمع الكل) ==================== -->
   <div id="expenses" class="section">
-    <!-- حساب الشهر المختار لوحده من صيانة نفس الشهر -->
+    <!-- حساب الشهر المختار لوحده من تحصيلات نفس الشهر -->
     <div class="card">
       <div class="month-banner">
         <label><strong>📅 حساب شهر:</strong></label>
@@ -226,7 +230,7 @@
 
       <div class="stats-grid">
         <div class="stat-box green">
-          <h3>صيانة الشهر</h3>
+          <h3>الملموم في الشهر</h3>
           <div class="val" id="month-income">0 ج.م</div>
         </div>
         <div class="stat-box red">
@@ -234,29 +238,29 @@
           <div class="val" id="month-expense">0 ج.م</div>
         </div>
         <div class="stat-box">
-          <h3>صافي الشهر</h3>
+          <h3>الفائض المتبقي من الشهر</h3>
           <div class="val" id="month-net">0 ج.م</div>
         </div>
       </div>
     </div>
 
-    <!-- خانة مستقلة تجمع كل الشهور -->
-    <div class="total-all-box">
-      <div class="total-all-header">
-        <span>📊 إجمالي كل الشهور (تراكمي الكل)</span>
+    <!-- خانة مستقلة تجمع الفائض الإجمالي اللي معاك من كل الشهور -->
+    <div class="surplus-total-box">
+      <div class="surplus-total-header">
+        <span>💰 إجمالي الفائض اللي معاك (تجميع كل الشهور)</span>
       </div>
       <div class="stats-grid" style="margin-bottom:0;">
         <div class="stat-box green">
-          <h3>إجمالي تحصيلات كل الشهور</h3>
+          <h3>إجمالي الفائض المتبقي معاك</h3>
+          <div class="val" id="net-balance" style="font-size:1.3rem;">0 ج.م</div>
+        </div>
+        <div class="stat-box">
+          <h3>إجمالي الملموم (كل الشهور)</h3>
           <div class="val" id="total-all-income">0 ج.م</div>
         </div>
         <div class="stat-box red">
-          <h3>إجمالي مصروفات كل الشهور</h3>
+          <h3>إجمالي المصروفات (كل الشهور)</h3>
           <div class="val" id="total-all-expense">0 ج.م</div>
-        </div>
-        <div class="stat-box orange">
-          <h3>إجمالي صافي كل الشهور</h3>
-          <div class="val" id="net-balance">0 ج.م</div>
         </div>
       </div>
     </div>
@@ -267,6 +271,7 @@
         <input type="date" id="expDate">
         <select id="expCategory">
           <option value="راتب الغفير">راتب الغفير</option>
+          <option value="صيانة">صيانة</option>
           <option value="صيانة الأسانسير">صيانة الأسانسير</option>
           <option value="صيانة العمارة ونظافة">صيانة العمارة ونظافة</option>
           <option value="فاتورة كهرباء السلم">فاتورة كهرباء السلم</option>
@@ -274,7 +279,7 @@
         </select>
         <input type="number" id="expAmount" placeholder="المبلغ (جنيه)" style="width:130px;">
         <input type="text" id="expNote" placeholder="ملاحظات (اختياري)" style="flex:1;">
-        <button class="btn btn-danger" onclick="addExpense()">خصم</button>
+        <button class="btn btn-danger" onclick="addExpense()">خصم من الشهر</button>
       </div>
     </div>
 
@@ -410,7 +415,7 @@
     document.getElementById('manifest-link').href = URL.createObjectURL(blob);
   })();
 
-  const STORAGE_KEY = 'emara_app_data_v7';
+  const STORAGE_KEY = 'emara_app_data_v8';
   function getDefaultDB() {
     return {
       apartments: {},
@@ -427,7 +432,7 @@
     const current = localStorage.getItem(STORAGE_KEY);
     if (current) return JSON.parse(current);
 
-    const oldKeys = ['emara_app_data_v6', 'emara_app_data_v5', 'emara_app_data_v4', 'emara_app_data_v3', 'emara_app_data_v2', 'emara_app_data_v1'];
+    const oldKeys = ['emara_app_data_v7', 'emara_app_data_v6', 'emara_app_data_v5', 'emara_app_data_v4', 'emara_app_data_v3', 'emara_app_data_v2', 'emara_app_data_v1'];
     for (const k of oldKeys) {
       const oldRaw = localStorage.getItem(k);
       if (oldRaw) {
@@ -623,13 +628,20 @@
     return db.apartments[aptNum].elevator ? 200 : 100;
   }
 
+  // قراءة المدفوع للشقة في شهر معين (يدعم الدفع الكامل true/false أو أي مبلغ رقمي جزئي/مقدم)
+  function getAptPaidAmount(monthKey, aptNum) {
+    const fee = getAptFee(aptNum);
+    const rec = db.maintenance[monthKey] || {};
+    const val = rec[aptNum];
+    if (val === true) return fee;
+    if (typeof val === 'number' && !isNaN(val)) return Math.max(0, val);
+    return 0;
+  }
+
   function getMonthMaintenanceIncome(monthKey) {
     let sum = 0;
-    const rec = db.maintenance[monthKey] || {};
-    Object.keys(rec).forEach(aptNum => {
-      if (rec[aptNum] === true && db.apartments[aptNum] && !aptNum.startsWith('محل')) {
-        sum += getAptFee(aptNum);
-      }
+    maintenanceApts.forEach(item => {
+      sum += getAptPaidAmount(monthKey, item.num);
     });
     return sum;
   }
@@ -645,34 +657,45 @@
     const search = document.getElementById('searchApt').value.trim();
 
     if (!db.maintenance[monthKey]) db.maintenance[monthKey] = {};
-    const monthRecord = db.maintenance[monthKey];
 
     const tbody = document.getElementById('maintenanceTable');
     tbody.innerHTML = '';
 
-    let collected = 0, target = 0, paidCount = 0;
+    let collected = 0, target = 0, remainingTotal = 0, settledCount = 0;
 
     maintenanceApts.forEach(item => {
       const apt = db.apartments[item.num];
       const fee = getAptFee(item.num);
-      const isPaid = monthRecord[item.num] === true;
+      const paid = getAptPaidAmount(monthKey, item.num);
+      const diff = fee - paid; // موجب = عليه متبقي، صفر = خالص، سالب = له رصيد مقدم
 
       target += fee;
-      if (isPaid) {
-        collected += fee;
-        paidCount++;
-      }
+      collected += paid;
+      if (diff > 0) remainingTotal += diff;
+      if (diff <= 0) settledCount++;
 
       if (floorFilter !== 'all' && item.floor != floorFilter) return;
-      if (statusFilter === 'paid' && !isPaid) return;
-      if (statusFilter === 'unpaid' && isPaid) return;
+      if (statusFilter === 'paid' && diff > 0) return;
+      if (statusFilter === 'unpaid' && diff <= 0) return;
       if (search && !item.num.includes(search) && !(apt.name || '').includes(search)) return;
+
+      let diffBadge = '';
+      if (diff > 0) {
+        diffBadge = `<span style="color:var(--danger); font-weight:bold;">عليه ${diff.toLocaleString()}</span>`;
+      } else if (diff < 0) {
+        diffBadge = `<span style="color:#0369a1; font-weight:bold;">له ${Math.abs(diff).toLocaleString()}</span>`;
+      } else {
+        diffBadge = `<span style="color:var(--success); font-weight:bold;">خالص ✅</span>`;
+      }
+
+      const btnClass = diff <= 0 ? 'is-paid' : (paid > 0 ? 'partial-paid' : 'not-paid');
+      const btnText = diff <= 0 ? '✅ مسدد' : (paid > 0 ? 'إكمال' : 'سداد كامل');
 
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td><strong>${item.num}</strong></td>
         <td><input type="text" class="inline-edit" value="${apt.name || ''}" placeholder="اسم الساكن" onchange="updateAptField('${item.num}', 'name', this.value)"></td>
-        <td><input type="tel" class="inline-edit" style="min-width:110px;" value="${apt.phone || ''}" placeholder="010..." onchange="updateAptField('${item.num}', 'phone', this.value)"></td>
+        <td><input type="tel" class="inline-edit" style="min-width:105px;" value="${apt.phone || ''}" placeholder="010..." onchange="updateAptField('${item.num}', 'phone', this.value)"></td>
         <td>
           <button class="elev-toggle ${apt.elevator ? 'elev-yes' : 'elev-no'}" onclick="toggleElevator('${item.num}')">
             ${apt.elevator ? '🛗 200' : '🚶 100'}
@@ -680,13 +703,17 @@
         </td>
         <td><strong>${fee}</strong></td>
         <td>
-          <button class="paid-btn ${isPaid ? 'is-paid' : 'not-paid'}" onclick="toggleMaintenancePaid('${monthKey}', '${item.num}')">
-            ${isPaid ? '✅ مدفوع' : '❌ لم يدفع'}
+          <input type="number" class="pay-input" min="0" value="${paid}" onchange="setAptPaidAmount('${monthKey}', '${item.num}', this.value)">
+        </td>
+        <td>${diffBadge}</td>
+        <td>
+          <button class="paid-btn ${btnClass}" onclick="toggleFullOrClear('${monthKey}', '${item.num}', ${fee}, ${paid})">
+            ${btnText}
           </button>
         </td>
         <td>
-          <button class="wa-btn ${isPaid ? 'receipt' : ''}" onclick="sendMaintenanceWA('${monthKey}', '${item.num}', ${isPaid})">
-            ${isPaid ? '📩 إيصال' : '📲 مطالبة'}
+          <button class="wa-btn ${diff <= 0 ? 'receipt' : ''}" onclick="sendMaintenanceWA('${monthKey}', '${item.num}', ${fee}, ${paid}, ${diff})">
+            ${diff <= 0 ? '📩 إيصال' : '📲 مطالبة'}
           </button>
         </td>
       `;
@@ -694,22 +721,41 @@
     });
 
     document.getElementById('m-collected').textContent = `${collected.toLocaleString()} ج.م`;
-    document.getElementById('m-remaining').textContent = `${(target - collected).toLocaleString()} ج.م`;
+    document.getElementById('m-remaining').textContent = `${remainingTotal.toLocaleString()} ج.م`;
     document.getElementById('m-target').textContent = `${target.toLocaleString()} ج.م`;
-    document.getElementById('m-count').textContent = `${paidCount} / ${maintenanceApts.length}`;
+    document.getElementById('m-count').textContent = `${settledCount} / ${maintenanceApts.length}`;
   }
 
-  function sendMaintenanceWA(monthKey, aptNum, isPaid) {
+  function setAptPaidAmount(monthKey, aptNum, rawVal) {
+    if (!db.maintenance[monthKey]) db.maintenance[monthKey] = {};
+    const numVal = Math.max(0, parseFloat(rawVal) || 0);
+    db.maintenance[monthKey][aptNum] = numVal;
+    saveDB();
+    renderMaintenance();
+  }
+
+  function toggleFullOrClear(monthKey, aptNum, fee, paid) {
+    if (!db.maintenance[monthKey]) db.maintenance[monthKey] = {};
+    if (paid < fee) {
+      db.maintenance[monthKey][aptNum] = fee;
+    } else {
+      db.maintenance[monthKey][aptNum] = 0;
+    }
+    saveDB();
+    renderMaintenance();
+  }
+
+  function sendMaintenanceWA(monthKey, aptNum, fee, paid, diff) {
     const apt = db.apartments[aptNum];
-    const fee = getAptFee(aptNum);
     const nameStr = apt.name ? `أستاذ/ ${apt.name}` : `ساكن شقة ${aptNum}`;
     const elevStr = apt.elevator ? 'شامل اشتراك الأسانسير' : 'بدون اشتراك أسانسير';
     
     let msg = '';
-    if (!isPaid) {
-      msg = `السلام عليكم ${nameStr}،\nنحيط سيادتكم علماً بموعد سداد صيانة العمارة عن شهر (${monthKey}) لشقة رقم (${aptNum}).\nالمبلغ المطلوب: *${fee} جنيه* (${elevStr}).\nشاكرين تعاونكم معنا - إدارة اتحاد ملاك العمارة.`;
+    if (diff > 0) {
+      msg = `السلام عليكم ${nameStr}،\nنحيط سيادتكم علماً بموقف صيانة العمارة عن شهر (${monthKey}) لشقة رقم (${aptNum}) (${elevStr}):\n- المقرر: ${fee} جنيه\n- المدفوع: ${paid} جنيه\n- المتبقي المطلوب سداده: *${diff} جنيه*\nشاكرين تعاونكم معنا - إدارة اتحاد ملاك العمارة.`;
     } else {
-      msg = `السلام عليكم ${nameStr}،\nتم استلام مبلغ *${fee} جنيه* قيمة صيانة العمارة عن شهر (${monthKey}) لشقة رقم (${aptNum}).\nشكراً لالتزامكم - إدارة اتحاد ملاك العمارة.`;
+      const extraNote = diff < 0 ? `\n(وله رصيد مقدم لدى الاتحاد قدره *${Math.abs(diff)} جنيه*)` : '';
+      msg = `السلام عليكم ${nameStr}،\nتم استلام مبلغ *${paid} جنيه* قيمة صيانة العمارة عن شهر (${monthKey}) لشقة رقم (${aptNum}).${extraNote}\nشكراً لالتزامكم - إدارة اتحاد ملاك العمارة.`;
     }
     sendWhatsAppMessage(aptNum, msg);
   }
@@ -725,13 +771,6 @@
     renderMaintenance();
   }
 
-  function toggleMaintenancePaid(monthKey, aptNum) {
-    if (!db.maintenance[monthKey]) db.maintenance[monthKey] = {};
-    db.maintenance[monthKey][aptNum] = !(db.maintenance[monthKey][aptNum] === true);
-    saveDB();
-    renderMaintenance();
-  }
-
   function addExpense() {
     const date = document.getElementById('expDate').value;
     const category = document.getElementById('expCategory').value;
@@ -743,7 +782,6 @@
       return;
     }
 
-    // مزامنة شهر المصروف المحدد مع تاريخ المصروف المدخل تلقائياً ليظهر فوراً في نفس شهره
     const expMonthKey = date.substring(0, 7);
     if (/^\d{4}-\d{2}$/.test(expMonthKey)) {
       const [ey, em] = expMonthKey.split('-');
