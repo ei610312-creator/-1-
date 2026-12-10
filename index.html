@@ -102,21 +102,20 @@
 
 <div class="container">
 
-  <!-- ==================== 1. دفتر الصيانة الشهري ==================== -->
+  <!-- ==================== 1. دفتر الصيانة الشهري (108 شقة فقط) ==================== -->
   <div id="maintenance" class="section active">
     <div class="card">
       <div class="controls">
         <input type="month" id="currentMonth" onchange="renderMaintenance()">
         <select id="floorFilter" onchange="renderMaintenance()">
-          <option value="all">كل الوحدات (108 شقة + 13 محل)</option>
-          <option value="shops">المحلات فقط (1 إلى 13)</option>
+          <option value="all">كل الأدوار (1-12)</option>
         </select>
         <select id="statusFilter" onchange="renderMaintenance()">
           <option value="all">الكل</option>
           <option value="unpaid">لم يدفع فقط</option>
           <option value="paid">تم الدفع فقط</option>
         </select>
-        <input type="text" id="searchApt" placeholder="بحث برقم الوحدة أو المحل أو الاسم..." onkeyup="renderMaintenance()" style="flex:1; min-width:150px;">
+        <input type="text" id="searchApt" placeholder="بحث برقم الشقة أو الاسم..." onkeyup="renderMaintenance()" style="flex:1; min-width:150px;">
       </div>
 
       <div class="stats-grid">
@@ -133,8 +132,8 @@
           <div class="val" id="m-target">0 ج.م</div>
         </div>
         <div class="stat-box orange">
-          <h3>الوحدات المسددة</h3>
-          <div class="val" id="m-count">0 / 121</div>
+          <h3>الشقق المسددة</h3>
+          <div class="val" id="m-count">0 / 108</div>
         </div>
       </div>
 
@@ -142,7 +141,7 @@
         <table>
           <thead>
             <tr>
-              <th>الوحدة</th>
+              <th>شقة</th>
               <th>الاسم</th>
               <th>رقم الواتساب</th>
               <th>الأسانسير</th>
@@ -216,10 +215,10 @@
     </div>
   </div>
 
-  <!-- ==================== 3. المقايسات والبنود الإضافية ==================== -->
+  <!-- ==================== 3. المقايسات والبنود الإضافية (108 شقة + 13 محل كاسم فقط) ==================== -->
   <div id="projects" class="section">
     <div class="card">
-      <h3 style="margin-top:0;">➕ إضافة بند جديد (مقايسة، غرفة كهرباء، دهانات، أي بند...)</h3>
+      <h3 style="margin-top:0;">➕ إضافة بند جديد (تشطيب، واجهات، عدادات، مقايسة...)</h3>
       <div class="controls">
         <input type="text" id="newProjName" placeholder="اسم البند الجديد" style="flex:1; min-width:160px;">
         <input type="number" id="newProjAmount" placeholder="المبلغ الثابت للوحدة (جنيه)" style="width:185px;">
@@ -258,22 +257,23 @@
 
       <div class="controls">
         <select id="projFloorFilter" onchange="renderProjectTable()">
-          <option value="all">كل الوحدات</option>
-          <option value="shops">المحلات فقط (1-13)</option>
+          <option value="all">كل الوحدات (108 شقة + 13 محل)</option>
+          <option value="apartments">الشقق فقط (108 شقة)</option>
+          <option value="shops">المحلات فقط (محل 1 - محل 13)</option>
         </select>
         <select id="projStatusFilter" onchange="renderProjectTable()">
-          <option value="all">كل الوحدات</option>
+          <option value="all">كل الحالات</option>
           <option value="remaining">عليها متبقي</option>
           <option value="settled">خالصة السداد</option>
         </select>
-        <input type="text" id="projSearch" placeholder="بحث برقم الوحدة أو المحل أو الاسم..." onkeyup="renderProjectTable()" style="flex:1; min-width:150px;">
+        <input type="text" id="projSearch" placeholder="بحث برقم الشقة أو المحل أو الاسم..." onkeyup="renderProjectTable()" style="flex:1; min-width:150px;">
       </div>
 
       <div class="table-responsive">
         <table>
           <thead>
             <tr>
-              <th>الوحدة</th>
+              <th>الوحدة / المحل</th>
               <th>الاسم</th>
               <th>المطلوب</th>
               <th>المدفوع</th>
@@ -326,37 +326,42 @@
     document.getElementById('manifest-link').href = URL.createObjectURL(blob);
   })();
 
-  const STORAGE_KEY = 'emara_app_data_v4';
+  const STORAGE_KEY = 'emara_app_data_v5';
   function getDefaultDB() {
     return {
       apartments: {},
       maintenance: {},
       expenses: [],
       projects: [
-        { id: 'elec_est', name: 'مقايسة الكهرباء', defaultAmount: 0, payments: {} },
-        { id: 'elec_room', name: 'غرفة الكهرباء', defaultAmount: 0, payments: {} }
+        { id: 'finishing', name: 'تشطيب وواجهات', defaultAmount: 0, payments: {} },
+        { id: 'meters', name: 'عدادات ومقايسات', defaultAmount: 0, payments: {} }
       ]
     };
   }
 
   let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || getDefaultDB();
 
-  // توليد 108 شقة (12 دور × 9 شقق) + 13 محل (محل 1 إلى محل 13)
-  const allApts = [];
+  // 108 شقة للصيانة والمقايسات + 13 محل كاسم فقط للمقايسات
+  const maintenanceApts = [];
+  const allProjectUnits = [];
+
   for (let floor = 1; floor <= 12; floor++) {
     for (let apt = 1; apt <= 9; apt++) {
       let aptNum = `${floor}0${apt}`;
-      allApts.push({ num: aptNum, label: `شقة ${aptNum}`, floor: floor, isShop: false });
+      let unitObj = { num: aptNum, label: `شقة ${aptNum}`, floor: floor, isShop: false };
+      maintenanceApts.push(unitObj);
+      allProjectUnits.push(unitObj);
       if (!db.apartments[aptNum]) {
         db.apartments[aptNum] = { name: '', phone: '', elevator: true };
       }
     }
   }
+
   for (let shop = 1; shop <= 13; shop++) {
     let shopKey = `محل ${shop}`;
-    allApts.push({ num: shopKey, label: shopKey, floor: 'shops', isShop: true });
+    allProjectUnits.push({ num: shopKey, label: shopKey, floor: 'shops', isShop: true });
     if (!db.apartments[shopKey]) {
-      db.apartments[shopKey] = { name: '', phone: '', elevator: true };
+      db.apartments[shopKey] = { name: '', phone: '', elevator: false };
     }
   }
 
@@ -374,9 +379,9 @@
       expenses: Array.isArray(remoteData.expenses) ? remoteData.expenses : [],
       projects: Array.isArray(remoteData.projects) ? remoteData.projects : base.projects
     };
-    allApts.forEach(item => {
+    allProjectUnits.forEach(item => {
       if (!merged.apartments[item.num]) {
-        merged.apartments[item.num] = { name: '', phone: '', elevator: true };
+        merged.apartments[item.num] = { name: '', phone: '', elevator: !item.isShop };
       }
     });
     return merged;
@@ -423,433 +428,4 @@
       });
       if (!res.ok) throw new Error('Push failed');
       setSyncStatus('🟢 متصل ومزامَن لحظياً مع الجميع');
-    } catch (err) {
-      setSyncStatus('🟠 لم يتم الرفع للسحابة - تحقق من الإنترنت');
-    }
-  }
-
-  function saveDB() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-    updateGlobalStats();
-    pushToCloud();
-  }
-
-  window.onload = async () => {
-    const today = new Date();
-    const yyyy = today.getFullYear();
-    const mm = String(today.getMonth() + 1).padStart(2, '0');
-    const dd = String(today.getDate()).padStart(2, '0');
-
-    document.getElementById('currentMonth').value = `${yyyy}-${mm}`;
-    document.getElementById('expDate').value = `${yyyy}-${mm}-${dd}`;
-
-    const floorSelects = [document.getElementById('floorFilter'), document.getElementById('projFloorFilter')];
-    for (let f = 1; f <= 12; f++) {
-      floorSelects.forEach(sel => {
-        let opt = document.createElement('option');
-        opt.value = f;
-        opt.textContent = `الدور ${f}`;
-        sel.appendChild(opt);
-      });
-    }
-
-    refreshAllViews();
-    await pullFromCloud(false);
-
-    if (FIREBASE_DB_URL) {
-      setInterval(() => pullFromCloud(false), 10000);
-    }
-  };
-
-  function switchTab(tabId, btn) {
-    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-    document.getElementById(tabId).classList.add('active');
-    btn.classList.add('active');
-    if (tabId === 'expenses') renderExpenses();
-    if (tabId === 'projects') updateProjectSelector();
-  }
-
-  function formatEgyptianPhone(rawPhone) {
-    let cleaned = rawPhone.replace(/\D/g, '');
-    if (!cleaned) return null;
-    if (cleaned.startsWith('01')) {
-      return '2' + cleaned;
-    }
-    return cleaned;
-  }
-
-  function sendWhatsAppMessage(aptNum, messageText) {
-    const apt = db.apartments[aptNum];
-    const phone = formatEgyptianPhone(apt.phone || '');
-    if (!phone) {
-      alert(`يرجى إدخال رقم واتساب لـ (${aptNum}) أولاً!`);
-      return;
-    }
-    const url = `https://wa.me/${phone}?text=${encodeURIComponent(messageText)}`;
-    window.open(url, '_blank');
-  }
-
-  function getAptFee(aptNum) {
-    return db.apartments[aptNum].elevator ? 200 : 100;
-  }
-
-  function renderMaintenance() {
-    const month = document.getElementById('currentMonth').value;
-    const floorFilter = document.getElementById('floorFilter').value;
-    const statusFilter = document.getElementById('statusFilter').value;
-    const search = document.getElementById('searchApt').value.trim();
-
-    if (!db.maintenance[month]) db.maintenance[month] = {};
-
-    const tbody = document.getElementById('maintenanceTable');
-    tbody.innerHTML = '';
-
-    let collected = 0, target = 0, paidCount = 0;
-
-    allApts.forEach(item => {
-      const apt = db.apartments[item.num];
-      const fee = getAptFee(item.num);
-      const isPaid = !!db.maintenance[month][item.num];
-
-      target += fee;
-      if (isPaid) {
-        collected += fee;
-        paidCount++;
-      }
-
-      if (floorFilter === 'shops' && !item.isShop) return;
-      if (floorFilter !== 'all' && floorFilter !== 'shops' && item.floor != floorFilter) return;
-      if (statusFilter === 'paid' && !isPaid) return;
-      if (statusFilter === 'unpaid' && isPaid) return;
-      if (search && !item.num.includes(search) && !item.label.includes(search) && !(apt.name || '').includes(search)) return;
-
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td><strong>${item.label}</strong></td>
-        <td><input type="text" class="inline-edit" value="${apt.name || ''}" placeholder="اسم الساكن / المستأجر" onchange="updateAptField('${item.num}', 'name', this.value)"></td>
-        <td><input type="tel" class="inline-edit" style="min-width:110px;" value="${apt.phone || ''}" placeholder="010..." onchange="updateAptField('${item.num}', 'phone', this.value)"></td>
-        <td>
-          <button class="elev-toggle ${apt.elevator ? 'elev-yes' : 'elev-no'}" onclick="toggleElevator('${item.num}')">
-            ${apt.elevator ? '🛗 200' : '🚶 100'}
-          </button>
-        </td>
-        <td><strong>${fee}</strong></td>
-        <td>
-          <button class="paid-btn ${isPaid ? 'is-paid' : 'not-paid'}" onclick="toggleMaintenancePaid('${month}', '${item.num}')">
-            ${isPaid ? '✅ مدفوع' : '❌ لم يدفع'}
-          </button>
-        </td>
-        <td>
-          <button class="wa-btn ${isPaid ? 'receipt' : ''}" onclick="sendMaintenanceWA('${month}', '${item.num}', ${isPaid})">
-            ${isPaid ? '📩 إيصال' : '📲 مطالبة'}
-          </button>
-        </td>
-      `;
-      tbody.appendChild(tr);
-    });
-
-    document.getElementById('m-collected').textContent = `${collected.toLocaleString()} ج.م`;
-    document.getElementById('m-remaining').textContent = `${(target - collected).toLocaleString()} ج.م`;
-    document.getElementById('m-target').textContent = `${target.toLocaleString()} ج.م`;
-    document.getElementById('m-count').textContent = `${paidCount} / ${allApts.length}`;
-  }
-
-  function sendMaintenanceWA(month, aptNum, isPaid) {
-    const apt = db.apartments[aptNum];
-    const fee = getAptFee(aptNum);
-    const nameStr = apt.name ? `أستاذ/ ${apt.name}` : `مسؤول (${aptNum})`;
-    const elevStr = apt.elevator ? 'شامل اشتراك الأسانسير' : 'بدون اشتراك أسانسير';
-    
-    let msg = '';
-    if (!isPaid) {
-      msg = `السلام عليكم ${nameStr}،\nنحيط سيادتكم علماً بموعد سداد صيانة العمارة عن شهر (${month}) لـ (${aptNum}).\nالمبلغ المطلوب: *${fee} جنيه* (${elevStr}).\nشاكرين تعاونكم معنا - إدارة اتحاد ملاك العمارة.`;
-    } else {
-      msg = `السلام عليكم ${nameStr}،\nتم استلام مبلغ *${fee} جنيه* قيمة صيانة العمارة عن شهر (${month}) لـ (${aptNum}).\nشكراً لالتزامكم - إدارة اتحاد ملاك العمارة.`;
-    }
-    sendWhatsAppMessage(aptNum, msg);
-  }
-
-  function updateAptField(aptNum, field, val) {
-    db.apartments[aptNum][field] = val.trim();
-    saveDB();
-  }
-
-  function toggleElevator(aptNum) {
-    db.apartments[aptNum].elevator = !db.apartments[aptNum].elevator;
-    saveDB();
-    renderMaintenance();
-  }
-
-  function toggleMaintenancePaid(month, aptNum) {
-    if (!db.maintenance[month]) db.maintenance[month] = {};
-    db.maintenance[month][aptNum] = !db.maintenance[month][aptNum];
-    saveDB();
-    renderMaintenance();
-  }
-
-  function addExpense() {
-    const date = document.getElementById('expDate').value;
-    const category = document.getElementById('expCategory').value;
-    const amount = parseFloat(document.getElementById('expAmount').value);
-    const note = document.getElementById('expNote').value.trim();
-
-    if (!date || isNaN(amount) || amount <= 0) {
-      alert('يرجى إدخال التاريخ والمبلغ بشكل صحيح');
-      return;
-    }
-
-    db.expenses.push({ id: Date.now(), date, category, amount, note });
-    db.expenses.sort((a, b) => new Date(b.date) - new Date(a.date));
-    
-    document.getElementById('expAmount').value = '';
-    document.getElementById('expNote').value = '';
-    saveDB();
-    renderExpenses();
-  }
-
-  function deleteExpense(id) {
-    if (!confirm('حذف هذا المصروف؟')) return;
-    db.expenses = db.expenses.filter(e => e.id !== id);
-    saveDB();
-    renderExpenses();
-  }
-
-  function renderExpenses() {
-    const filterSel = document.getElementById('expMonthFilter');
-    const currentFilter = filterSel.value;
-
-    const months = [...new Set(db.expenses.map(e => e.date.substring(0, 7)))].sort().reverse();
-    filterSel.innerHTML = '<option value="all">كل الشهور</option>';
-    months.forEach(m => {
-      let opt = document.createElement('option');
-      opt.value = m; opt.textContent = m;
-      if (m === currentFilter) opt.selected = true;
-      filterSel.appendChild(opt);
-    });
-
-    const tbody = document.getElementById('expensesTable');
-    tbody.innerHTML = '';
-    let filteredTotal = 0;
-
-    db.expenses.forEach(e => {
-      if (currentFilter !== 'all' && !e.date.startsWith(currentFilter)) return;
-      filteredTotal += e.amount;
-
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${e.date}</td>
-        <td><strong>${e.category}</strong></td>
-        <td style="color:var(--danger); font-weight:bold;">${e.amount.toLocaleString()}</td>
-        <td>${e.note || '-'}</td>
-        <td><button class="btn btn-danger" style="padding:4px 8px;" onclick="deleteExpense(${e.id})">X</button></td>
-      `;
-      tbody.appendChild(tr);
-    });
-
-    document.getElementById('filtered-exp-total').textContent = `الإجمالي: ${filteredTotal.toLocaleString()} ج.م`;
-    updateGlobalStats();
-  }
-
-  function updateGlobalStats() {
-    let totalIncome = 0;
-    Object.keys(db.maintenance).forEach(month => {
-      Object.keys(db.maintenance[month]).forEach(aptNum => {
-        if (db.maintenance[month][aptNum] && db.apartments[aptNum]) {
-          totalIncome += getAptFee(aptNum);
-        }
-      });
-    });
-
-    let totalExpense = db.expenses.reduce((sum, e) => sum + e.amount, 0);
-    let net = totalIncome - totalExpense;
-
-    document.getElementById('total-all-income').textContent = `${totalIncome.toLocaleString()} ج.م`;
-    document.getElementById('total-all-expense').textContent = `${totalExpense.toLocaleString()} ج.م`;
-    const netEl = document.getElementById('net-balance');
-    netEl.textContent = `${net.toLocaleString()} ج.م`;
-    netEl.style.color = net >= 0 ? 'var(--success)' : 'var(--danger)';
-  }
-
-  function createProject() {
-    const name = document.getElementById('newProjName').value.trim();
-    const amount = parseFloat(document.getElementById('newProjAmount').value) || 0;
-    if (!name) {
-      alert('يرجى كتابة اسم البند');
-      return;
-    }
-    const newId = 'proj_' + Date.now();
-    db.projects.push({ id: newId, name: name, defaultAmount: amount, payments: {} });
-    document.getElementById('newProjName').value = '';
-    document.getElementById('newProjAmount').value = '';
-    saveDB();
-    updateProjectSelector(newId);
-  }
-
-  function updateProjectSelector(selectId = null) {
-    const sel = document.getElementById('projectSelector');
-    const card = document.getElementById('projectViewCard');
-    
-    if (!db.projects || db.projects.length === 0) {
-      card.style.display = 'none';
-      return;
-    }
-    card.style.display = 'block';
-    const prevVal = selectId || sel.value;
-    sel.innerHTML = '';
-
-    db.projects.forEach(p => {
-      let opt = document.createElement('option');
-      opt.value = p.id;
-      opt.textContent = p.name;
-      if (p.id === prevVal) opt.selected = true;
-      sel.appendChild(opt);
-    });
-
-    renderProjectTable();
-  }
-
-  function deleteCurrentProject() {
-    const id = document.getElementById('projectSelector').value;
-    if (!confirm('حذف هذا البند بجميع حساباته؟')) return;
-    db.projects = db.projects.filter(p => p.id !== id);
-    saveDB();
-    updateProjectSelector();
-  }
-
-  function applyFixedAmountToAll() {
-    const id = document.getElementById('projectSelector').value;
-    const proj = db.projects.find(p => p.id === id);
-    if (!proj) return;
-    const newAmount = parseFloat(document.getElementById('fixedProjAmountInput').value);
-    if (isNaN(newAmount) || newAmount < 0) {
-      alert('يرجى إدخال مبلغ صحيح');
-      return;
-    }
-    proj.defaultAmount = newAmount;
-    if (!proj.payments) proj.payments = {};
-    allApts.forEach(a => {
-      if (!proj.payments[a.num]) proj.payments[a.num] = { req: newAmount, paid: 0 };
-      else proj.payments[a.num].req = newAmount;
-    });
-    saveDB();
-    renderProjectTable();
-    alert(`تم اعتماد المبلغ الثابت (${newAmount.toLocaleString()} ج.م) وحساب المتبقي لكل وحدة.`);
-  }
-
-  function renderProjectTable() {
-    const id = document.getElementById('projectSelector').value;
-    const proj = db.projects.find(p => p.id === id);
-    if (!proj) return;
-
-    if (!proj.payments) proj.payments = {};
-    const fixedInput = document.getElementById('fixedProjAmountInput');
-    if (document.activeElement !== fixedInput) {
-      fixedInput.value = proj.defaultAmount || 0;
-    }
-
-    const floorFilter = document.getElementById('projFloorFilter').value;
-    const statusFilter = document.getElementById('projStatusFilter').value;
-    const search = document.getElementById('projSearch').value.trim();
-    const tbody = document.getElementById('projectTableBody');
-    tbody.innerHTML = '';
-
-    let totalReq = 0, totalPaid = 0;
-
-    allApts.forEach(item => {
-      const apt = db.apartments[item.num];
-      const pRecord = proj.payments[item.num] || { req: proj.defaultAmount, paid: 0 };
-      const req = pRecord.req !== undefined ? pRecord.req : proj.defaultAmount;
-      const paid = pRecord.paid || 0;
-      const rem = req - paid;
-
-      totalReq += req;
-      totalPaid += paid;
-
-      if (floorFilter === 'shops' && !item.isShop) return;
-      if (floorFilter !== 'all' && floorFilter !== 'shops' && item.floor != floorFilter) return;
-      if (statusFilter === 'remaining' && rem <= 0) return;
-      if (statusFilter === 'settled' && rem > 0) return;
-      if (search && !item.num.includes(search) && !item.label.includes(search) && !(apt.name || '').includes(search)) return;
-
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td><strong>${item.label}</strong></td>
-        <td>${apt.name || '-'}</td>
-        <td><input type="number" class="inline-edit" style="min-width:75px;" value="${req}" onchange="updateProjAmount('${proj.id}', '${item.num}', 'req', this.value)"></td>
-        <td><input type="number" class="inline-edit" style="min-width:75px; color:var(--success); font-weight:bold;" value="${paid}" onchange="updateProjAmount('${proj.id}', '${item.num}', 'paid', this.value)"></td>
-        <td style="color:${rem > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight:bold;">${rem.toLocaleString()}</td>
-        <td>
-          ${rem > 0 ? `<button class="btn btn-success" style="padding:5px 8px; font-size:0.8rem;" onclick="payFullProject('${proj.id}', '${item.num}', ${req})">سداد</button>` : '✅'}
-        </td>
-        <td>
-          <button class="wa-btn ${rem <= 0 ? 'receipt' : ''}" onclick="sendProjectWA('${proj.id}', '${item.num}', ${req}, ${paid}, ${rem})">
-            ${rem > 0 ? '📲 مطالبة' : '📩 إيصال'}
-          </button>
-        </td>
-      `;
-      tbody.appendChild(tr);
-    });
-
-    document.getElementById('p-collected').textContent = `${totalPaid.toLocaleString()} ج.م`;
-    document.getElementById('p-remaining').textContent = `${(totalReq - totalPaid).toLocaleString()} ج.م`;
-    document.getElementById('p-unit-cost').textContent = `${(proj.defaultAmount || 0).toLocaleString()} ج.م`;
-  }
-
-  function sendProjectWA(projId, aptNum, req, paid, rem) {
-    const proj = db.projects.find(p => p.id === projId);
-    const apt = db.apartments[aptNum];
-    const nameStr = apt.name ? `أستاذ/ ${apt.name}` : `مسؤول (${aptNum})`;
-    
-    let msg = '';
-    if (rem > 0) {
-      msg = `السلام عليكم ${nameStr}،\nتذكير بسداد مستحقات بند (*${proj.name}*) لـ (${aptNum}).\n- إجمالي المطلوب: ${req} جنيه\n- المدفوع: ${paid} جنيه\n- المتبقي المطلوب سداده: *${rem} جنيه*\nشاكرين تعاونكم معنا - إدارة اتحاد ملاك العمارة.`;
-    } else {
-      msg = `السلام عليكم ${nameStr}،\nتم سداد كامل مستحقات بند (*${proj.name}*) لـ (${aptNum}) بمبلغ *${paid} جنيه*.\nشكراً لتعاونكم - إدارة اتحاد ملاك العمارة.`;
-    }
-    sendWhatsAppMessage(aptNum, msg);
-  }
-
-  function updateProjAmount(projId, aptNum, field, val) {
-    const proj = db.projects.find(p => p.id === projId);
-    if (!proj.payments) proj.payments = {};
-    if (!proj.payments[aptNum]) proj.payments[aptNum] = { req: proj.defaultAmount, paid: 0 };
-    proj.payments[aptNum][field] = parseFloat(val) || 0;
-    saveDB();
-    renderProjectTable();
-  }
-
-  function payFullProject(projId, aptNum, reqAmount) {
-    updateProjAmount(projId, aptNum, 'paid', reqAmount);
-  }
-
-  function exportData() {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
-    const dlAnchor = document.createElement('a');
-    dlAnchor.setAttribute("href", dataStr);
-    dlAnchor.setAttribute("download", `حسابات_العمارة_${new Date().toISOString().slice(0,10)}.json`);
-    document.body.appendChild(dlAnchor);
-    dlAnchor.click();
-    dlAnchor.remove();
-  }
-
-  function importData(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      try {
-        db = normalizeRemoteDB(JSON.parse(e.target.result));
-        saveDB();
-        alert('تم استرجاع البيانات ومزامنتها بنجاح!');
-        location.reload();
-      } catch (err) {
-        alert('ملف غير صالح!');
-      }
-    };
-    reader.readAsText(file);
-  }
-</script>
-
-</body>
-</html>
+    } catch (err
