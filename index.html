@@ -40,13 +40,13 @@
   .section.active { display: block; }
   .card { background: var(--card); border-radius: 10px; padding: 14px; margin-bottom: 15px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
   
-  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 15px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 12px; }
   .stat-box { background: white; padding: 12px; border-radius: 8px; border-right: 4px solid var(--secondary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
   .stat-box.green { border-color: var(--success); }
   .stat-box.red { border-color: var(--danger); }
   .stat-box.orange { border-color: var(--warning); }
   .stat-box h3 { margin: 0 0 5px 0; font-size: 0.85rem; color: #64748b; }
-  .stat-box .val { font-size: 1.2rem; font-weight: bold; }
+  .stat-box .val { font-size: 1.15rem; font-weight: bold; }
 
   .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
   select, input, button.btn { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; background: white; }
@@ -59,6 +59,15 @@
     background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px;
     padding: 10px 12px; margin-bottom: 12px; display: flex; gap: 8px;
     flex-wrap: wrap; align-items: center;
+  }
+
+  .total-all-box {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;
+    padding: 12px 14px; margin-bottom: 15px;
+  }
+  .total-all-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px; font-weight: bold; color: var(--primary); font-size: 0.95rem;
   }
 
   .fixed-rate-box {
@@ -188,18 +197,67 @@
 
   <!-- ==================== 2. المصروفات والخزينة ==================== -->
   <div id="expenses" class="section">
-    <div class="stats-grid">
-      <div class="stat-box green">
-        <h3>إجمالي تحصيلات الصيانة</h3>
-        <div class="val" id="total-all-income">0 ج.م</div>
+    <!-- حساب الشهر المختار لوحده من صيانة نفس الشهر -->
+    <div class="card">
+      <div class="month-banner">
+        <label><strong>📅 حساب شهر:</strong></label>
+        <select id="expSelMonth" onchange="renderExpenses()" style="font-weight:bold; color:var(--primary);">
+          <option value="01">شهر 1 (يناير)</option>
+          <option value="02">شهر 2 (فبراير)</option>
+          <option value="03">شهر 3 (مارس)</option>
+          <option value="04">شهر 4 (أبريل)</option>
+          <option value="05">شهر 5 (مايو)</option>
+          <option value="06">شهر 6 (يونيو)</option>
+          <option value="07">شهر 7 (يوليو)</option>
+          <option value="08">شهر 8 (أغسطس)</option>
+          <option value="09">شهر 9 (سبتمبر)</option>
+          <option value="10">شهر 10 (أكتوبر)</option>
+          <option value="11">شهر 11 (نوفمبر)</option>
+          <option value="12">شهر 12 (ديسمبر)</option>
+        </select>
+        <select id="expSelYear" onchange="renderExpenses()" style="font-weight:bold; color:var(--primary);">
+          <option value="2025">2025</option>
+          <option value="2026">2026</option>
+          <option value="2027">2027</option>
+          <option value="2028">2028</option>
+        </select>
+        <span id="activeExpMonthLabel" style="font-weight:bold; color:var(--secondary); margin-right:auto;"></span>
       </div>
-      <div class="stat-box red">
-        <h3>إجمالي المصروفات</h3>
-        <div class="val" id="total-all-expense">0 ج.م</div>
+
+      <div class="stats-grid">
+        <div class="stat-box green">
+          <h3>صيانة الشهر</h3>
+          <div class="val" id="month-income">0 ج.م</div>
+        </div>
+        <div class="stat-box red">
+          <h3>مصروفات الشهر</h3>
+          <div class="val" id="month-expense">0 ج.م</div>
+        </div>
+        <div class="stat-box">
+          <h3>صافي الشهر</h3>
+          <div class="val" id="month-net">0 ج.م</div>
+        </div>
       </div>
-      <div class="stat-box">
-        <h3>صافي رصيد الخزينة</h3>
-        <div class="val" id="net-balance">0 ج.م</div>
+    </div>
+
+    <!-- خانة مستقلة تجمع كل الشهور -->
+    <div class="total-all-box">
+      <div class="total-all-header">
+        <span>📊 إجمالي كل الشهور (تراكمي الكل)</span>
+      </div>
+      <div class="stats-grid" style="margin-bottom:0;">
+        <div class="stat-box green">
+          <h3>إجمالي تحصيلات كل الشهور</h3>
+          <div class="val" id="total-all-income">0 ج.م</div>
+        </div>
+        <div class="stat-box red">
+          <h3>إجمالي مصروفات كل الشهور</h3>
+          <div class="val" id="total-all-expense">0 ج.م</div>
+        </div>
+        <div class="stat-box orange">
+          <h3>إجمالي صافي كل الشهور</h3>
+          <div class="val" id="net-balance">0 ج.م</div>
+        </div>
       </div>
     </div>
 
@@ -222,10 +280,7 @@
 
     <div class="card">
       <div class="controls">
-        <h3 style="margin:0;">سجل المصروفات</h3>
-        <select id="expMonthFilter" onchange="renderExpenses()">
-          <option value="all">كل الشهور</option>
-        </select>
+        <h3 style="margin:0;">سجل مصروفات الشهر</h3>
         <span style="margin-right:auto; font-weight:bold; color:var(--danger);" id="filtered-exp-total"></span>
       </div>
       <div class="table-responsive">
@@ -355,7 +410,7 @@
     document.getElementById('manifest-link').href = URL.createObjectURL(blob);
   })();
 
-  const STORAGE_KEY = 'emara_app_data_v6';
+  const STORAGE_KEY = 'emara_app_data_v7';
   function getDefaultDB() {
     return {
       apartments: {},
@@ -372,8 +427,7 @@
     const current = localStorage.getItem(STORAGE_KEY);
     if (current) return JSON.parse(current);
 
-    // ترحيل البيانات من النسخ السابقة تلقائياً إن وجدت
-    const oldKeys = ['emara_app_data_v5', 'emara_app_data_v4', 'emara_app_data_v3', 'emara_app_data_v2', 'emara_app_data_v1'];
+    const oldKeys = ['emara_app_data_v6', 'emara_app_data_v5', 'emara_app_data_v4', 'emara_app_data_v3', 'emara_app_data_v2', 'emara_app_data_v1'];
     for (const k of oldKeys) {
       const oldRaw = localStorage.getItem(k);
       if (oldRaw) {
@@ -389,7 +443,6 @@
 
   let db = loadInitialDB();
 
-  // 108 شقة للصيانة والمقايسات + 13 محل كاسم فقط للمقايسات
   const maintenanceApts = [];
   const allProjectUnits = [];
 
@@ -416,6 +469,12 @@
   function getSelectedMonthKey() {
     const y = document.getElementById('selYear').value;
     const m = document.getElementById('selMonth').value;
+    return `${y}-${m}`;
+  }
+
+  function getSelectedExpenseMonthKey() {
+    const y = document.getElementById('expSelYear').value;
+    const m = document.getElementById('expSelMonth').value;
     return `${y}-${m}`;
   }
 
@@ -504,6 +563,13 @@
       yearSel.value = yyyy;
     }
     document.getElementById('selMonth').value = mm;
+
+    const expYearSel = document.getElementById('expSelYear');
+    if ([...expYearSel.options].some(o => o.value === yyyy)) {
+      expYearSel.value = yyyy;
+    }
+    document.getElementById('expSelMonth').value = mm;
+
     document.getElementById('expDate').value = `${yyyy}-${mm}-${dd}`;
 
     const floorSelects = [document.getElementById('floorFilter'), document.getElementById('projFloorFilter')];
@@ -529,7 +595,6 @@
     document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
     document.getElementById(tabId).classList.add('active');
     btn.classList.add('active');
-    if (tabId === 'maintenance') renderMaintenance();
     if (tabId === 'expenses') renderExpenses();
     if (tabId === 'projects') updateProjectSelector();
   }
@@ -556,6 +621,17 @@
 
   function getAptFee(aptNum) {
     return db.apartments[aptNum].elevator ? 200 : 100;
+  }
+
+  function getMonthMaintenanceIncome(monthKey) {
+    let sum = 0;
+    const rec = db.maintenance[monthKey] || {};
+    Object.keys(rec).forEach(aptNum => {
+      if (rec[aptNum] === true && db.apartments[aptNum] && !aptNum.startsWith('محل')) {
+        sum += getAptFee(aptNum);
+      }
+    });
+    return sum;
   }
 
   function renderMaintenance() {
@@ -620,7 +696,7 @@
     document.getElementById('m-collected').textContent = `${collected.toLocaleString()} ج.م`;
     document.getElementById('m-remaining').textContent = `${(target - collected).toLocaleString()} ج.م`;
     document.getElementById('m-target').textContent = `${target.toLocaleString()} ج.م`;
-    document.getElementById('m-count').textContent = `${paidCount} / 108`;
+    document.getElementById('m-count').textContent = `${paidCount} / ${maintenanceApts.length}`;
   }
 
   function sendMaintenanceWA(monthKey, aptNum, isPaid) {
@@ -667,6 +743,17 @@
       return;
     }
 
+    // مزامنة شهر المصروف المحدد مع تاريخ المصروف المدخل تلقائياً ليظهر فوراً في نفس شهره
+    const expMonthKey = date.substring(0, 7);
+    if (/^\d{4}-\d{2}$/.test(expMonthKey)) {
+      const [ey, em] = expMonthKey.split('-');
+      const expYearSel = document.getElementById('expSelYear');
+      if ([...expYearSel.options].some(o => o.value === ey)) {
+        expYearSel.value = ey;
+      }
+      document.getElementById('expSelMonth').value = em;
+    }
+
     db.expenses.push({ id: Date.now(), date, category, amount, note });
     db.expenses.sort((a, b) => new Date(b.date) - new Date(a.date));
     
@@ -684,26 +771,26 @@
   }
 
   function renderExpenses() {
-    const filterSel = document.getElementById('expMonthFilter');
-    const currentFilter = filterSel.value;
+    const activeMonthKey = getSelectedExpenseMonthKey();
+    const monthText = document.getElementById('expSelMonth').selectedOptions[0].textContent;
+    const yearText = document.getElementById('expSelYear').value;
+    document.getElementById('activeExpMonthLabel').textContent = `${monthText} - ${yearText}`;
 
-    const months = [...new Set(db.expenses.map(e => e.date.substring(0, 7)))].sort().reverse();
-    filterSel.innerHTML = '<option value="all">كل الشهور</option>';
-    months.forEach(m => {
-      let opt = document.createElement('option');
-      opt.value = m; opt.textContent = m;
-      if (m === currentFilter) opt.selected = true;
-      filterSel.appendChild(opt);
-    });
+    const monthIncome = getMonthMaintenanceIncome(activeMonthKey);
+    const monthExpensesList = db.expenses.filter(e => e.date.startsWith(activeMonthKey));
+    const monthExpenseTotal = monthExpensesList.reduce((sum, e) => sum + e.amount, 0);
+    const monthNet = monthIncome - monthExpenseTotal;
+
+    document.getElementById('month-income').textContent = `${monthIncome.toLocaleString()} ج.م`;
+    document.getElementById('month-expense').textContent = `${monthExpenseTotal.toLocaleString()} ج.م`;
+    const monthNetEl = document.getElementById('month-net');
+    monthNetEl.textContent = `${monthNet.toLocaleString()} ج.م`;
+    monthNetEl.style.color = monthNet >= 0 ? 'var(--success)' : 'var(--danger)';
 
     const tbody = document.getElementById('expensesTable');
     tbody.innerHTML = '';
-    let filteredTotal = 0;
 
-    db.expenses.forEach(e => {
-      if (currentFilter !== 'all' && !e.date.startsWith(currentFilter)) return;
-      filteredTotal += e.amount;
-
+    monthExpensesList.forEach(e => {
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td>${e.date}</td>
@@ -715,18 +802,14 @@
       tbody.appendChild(tr);
     });
 
-    document.getElementById('filtered-exp-total').textContent = `الإجمالي: ${filteredTotal.toLocaleString()} ج.م`;
+    document.getElementById('filtered-exp-total').textContent = `مصروفات الشهر: ${monthExpenseTotal.toLocaleString()} ج.م`;
     updateGlobalStats();
   }
 
   function updateGlobalStats() {
     let totalIncome = 0;
     Object.keys(db.maintenance).forEach(month => {
-      Object.keys(db.maintenance[month]).forEach(aptNum => {
-        if (db.maintenance[month][aptNum] === true && db.apartments[aptNum] && !aptNum.startsWith('محل')) {
-          totalIncome += getAptFee(aptNum);
-        }
-      });
+      totalIncome += getMonthMaintenanceIncome(month);
     });
 
     let totalExpense = db.expenses.reduce((sum, e) => sum + e.amount, 0);
