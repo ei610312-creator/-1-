@@ -164,9 +164,11 @@
         <select id="collectorFilter" onchange="renderMaintenance()">
           <option value="all">وصلت مين: الكل</option>
         </select>
-        <span style="display:inline-flex; gap:5px; align-items:center;">
-          <input type="text" id="newMaintCollectorInput" placeholder="اسم شخص جديد..." style="width:140px;">
+        <span style="display:inline-flex; gap:5px; align-items:center; flex-wrap:wrap;">
+          <input type="text" id="newMaintCollectorInput" placeholder="اسم شخص جديد..." style="width:135px;">
           <button type="button" class="btn" style="padding:6px 10px; font-size:0.82rem;" onclick="addNewCollector('maintenance')">+ إضافة شخص</button>
+          <select id="removeMaintCollectorSelect" style="width:130px; font-size:0.82rem;"></select>
+          <button type="button" class="btn btn-danger" style="padding:6px 9px; font-size:0.8rem;" onclick="removeCustomCollector('removeMaintCollectorSelect')">🗑️ مسح شخص</button>
         </span>
         <input type="text" id="searchApt" placeholder="بحث برقم الشقة أو الاسم..." onkeyup="renderMaintenance()" style="flex:1; min-width:150px;">
       </div>
@@ -295,9 +297,11 @@
         </select>
         <label for="expPayerSelect" style="font-weight:bold;">دفع مين:</label>
         <select id="expPayerSelect" class="collector-select"></select>
-        <span style="display:inline-flex; gap:5px; align-items:center;">
-          <input type="text" id="newExpPayerInput" placeholder="اسم شخص جديد..." style="width:140px;">
+        <span style="display:inline-flex; gap:5px; align-items:center; flex-wrap:wrap;">
+          <input type="text" id="newExpPayerInput" placeholder="اسم شخص جديد..." style="width:135px;">
           <button type="button" class="btn" style="padding:6px 10px; font-size:0.82rem;" onclick="addNewCollector('expenses')">+ إضافة شخص</button>
+          <select id="removeExpPayerSelect" style="width:130px; font-size:0.82rem;"></select>
+          <button type="button" class="btn btn-danger" style="padding:6px 9px; font-size:0.8rem;" onclick="removeCustomCollector('removeExpPayerSelect')">🗑️ مسح شخص</button>
         </span>
         <input type="number" id="expAmount" placeholder="المبلغ (جنيه)" style="width:130px;">
         <input type="text" id="expNote" placeholder="ملاحظات (اختياري)" style="flex:1; min-width:140px;">
@@ -390,9 +394,11 @@
         <select id="projCollectorFilter" onchange="renderProjectTable()">
           <option value="all">وصلت مين: الكل</option>
         </select>
-        <span style="display:inline-flex; gap:5px; align-items:center;">
-          <input type="text" id="newProjCollectorInput" placeholder="اسم شخص جديد..." style="width:140px;">
+        <span style="display:inline-flex; gap:5px; align-items:center; flex-wrap:wrap;">
+          <input type="text" id="newProjCollectorInput" placeholder="اسم شخص جديد..." style="width:135px;">
           <button type="button" class="btn" style="padding:6px 10px; font-size:0.82rem;" onclick="addNewCollector('projects')">+ إضافة شخص</button>
+          <select id="removeProjCollectorSelect" style="width:130px; font-size:0.82rem;"></select>
+          <button type="button" class="btn btn-danger" style="padding:6px 9px; font-size:0.8rem;" onclick="removeCustomCollector('removeProjCollectorSelect')">🗑️ مسح شخص</button>
         </span>
         <input type="text" id="projSearch" placeholder="بحث برقم الشقة أو المحل أو الاسم..." onkeyup="renderProjectTable()" style="flex:1; min-width:150px;">
       </div>
@@ -543,9 +549,17 @@
     return db.collectorsList;
   }
 
+  function getCustomCollectors() {
+    return getAllCollectors().filter(name => !DEFAULT_COLLECTORS.includes(name));
+  }
+
   function refreshCollectorDropdowns(selectPayerValue = null) {
     const list = getAllCollectors();
+    const customList = getCustomCollectors();
     const optionsHtml = list.map(name => `<option value="${name}">${name}</option>`).join('');
+    const customOptionsHtml = customList.length
+      ? customList.map(name => `<option value="${name}">${name}</option>`).join('')
+      : `<option value="">لا يوجد شخص مضاف</option>`;
 
     const maintFilter = document.getElementById('collectorFilter');
     if (maintFilter) {
@@ -574,6 +588,14 @@
       expPayerFilter.innerHTML = `<option value="all">دفع مين: الكل</option>${optionsHtml}`;
       if ([...expPayerFilter.options].some(o => o.value === prev)) expPayerFilter.value = prev;
     }
+
+    ['removeMaintCollectorSelect', 'removeExpPayerSelect', 'removeProjCollectorSelect'].forEach(selId => {
+      const sel = document.getElementById(selId);
+      if (!sel) return;
+      const prev = sel.value || '';
+      sel.innerHTML = customOptionsHtml;
+      if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+    });
   }
 
   function addNewCollector(contextType) {
@@ -603,6 +625,56 @@
     renderExpenses();
     renderProjectTable();
     alert(`تمت إضافة "${newName}" إلى القائمة بنجاح.`);
+  }
+
+  function removeCustomCollector(selectId) {
+    ensureCollectorsStructure();
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+    const targetName = sel.value;
+    if (!targetName) {
+      alert('اختر شخصاً مضافاً لمسحه');
+      return;
+    }
+    if (DEFAULT_COLLECTORS.includes(targetName)) {
+      alert('لا يمكن مسح الأشخاص الأساسيين');
+      return;
+    }
+    if (!confirm(`هل أنت متأكد من مسح "${targetName}" من القائمة؟`)) return;
+
+    const fallbackName = DEFAULT_COLLECTORS[0] || 'محفظة العماره';
+    db.collectorsList = db.collectorsList.filter(name => name !== targetName);
+
+    Object.keys(db.collectors || {}).forEach(monthKey => {
+      const monthMap = db.collectors[monthKey];
+      if (monthMap && typeof monthMap === 'object') {
+        Object.keys(monthMap).forEach(aptNum => {
+          if (monthMap[aptNum] === targetName) monthMap[aptNum] = fallbackName;
+        });
+      }
+    });
+
+    Object.keys(db.projectCollectors || {}).forEach(projId => {
+      const projMap = db.projectCollectors[projId];
+      if (projMap && typeof projMap === 'object') {
+        Object.keys(projMap).forEach(unitNum => {
+          if (projMap[unitNum] === targetName) projMap[unitNum] = fallbackName;
+        });
+      }
+    });
+
+    if (Array.isArray(db.expenses)) {
+      db.expenses.forEach(exp => {
+        if (exp && exp.paidBy === targetName) exp.paidBy = fallbackName;
+      });
+    }
+
+    saveDB();
+    refreshCollectorDropdowns();
+    renderMaintenance();
+    renderExpenses();
+    renderProjectTable();
+    alert(`تم مسح "${targetName}" بنجاح.`);
   }
 
   function renderHolderTotalsCards(containerId, totalsByHolder, grandTotal) {
