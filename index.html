@@ -105,6 +105,8 @@
 
   input.inline-edit { width: 100%; min-width: 100px; border: 1px solid #e2e8f0; border-radius: 4px; background: #fff; text-align: center; padding: 5px; font-size: 0.85rem; }
   input.inline-edit:focus { border: 1px solid var(--secondary); outline: none; }
+  input.paid-edit { min-width: 78px; border: 1px solid #94a3b8; border-radius: 4px; background: #fff; text-align: center; padding: 5px; font-size: 0.85rem; font-weight: bold; color: var(--success); }
+  input.paid-edit:focus { border: 1px solid var(--success); outline: none; background: #f0fdf4; }
   select.collector-select { min-width: 125px; padding: 5px 6px; font-size: 0.82rem; font-weight: bold; color: var(--primary); }
 </style>
 </head>
@@ -141,11 +143,11 @@
           <option value="09">شهر 9 (سبتمبر)</option>
           <option value="10">شهر 10 (أكتوبر)</option>
           <option value="11">شهر 11 (نوفمبر)</option>
-          <option value="12">شهر 12 (ديسمبر)</option>
+          <option value="12" selected>شهر 12 (ديسمبر)</option>
         </select>
         <select id="selYear" onchange="renderMaintenance()" style="font-weight:bold; color:var(--primary);">
           <option value="2025">2025</option>
-          <option value="2026">2026</option>
+          <option value="2026" selected>2026</option>
           <option value="2027">2027</option>
           <option value="2028">2028</option>
         </select>
@@ -206,7 +208,7 @@
               <th>رقم الواتساب</th>
               <th>الأسانسير</th>
               <th>المطلوب</th>
-              <th>المدفوع</th>
+              <th>المدفوع (تعديل)</th>
               <th>المتبقي</th>
               <th>وصلت مين</th>
               <th>سداد / إلغاء</th>
@@ -236,11 +238,11 @@
           <option value="09">شهر 9 (سبتمبر)</option>
           <option value="10">شهر 10 (أكتوبر)</option>
           <option value="11">شهر 11 (نوفمبر)</option>
-          <option value="12">شهر 12 (ديسمبر)</option>
+          <option value="12" selected>شهر 12 (ديسمبر)</option>
         </select>
         <select id="expSelYear" onchange="renderExpenses()" style="font-weight:bold; color:var(--primary);">
           <option value="2025">2025</option>
-          <option value="2026">2026</option>
+          <option value="2026" selected>2026</option>
           <option value="2027">2027</option>
           <option value="2028">2028</option>
         </select>
@@ -410,7 +412,7 @@
               <th>الوحدة / المحل</th>
               <th>الاسم</th>
               <th>المطلوب</th>
-              <th>المدفوع</th>
+              <th>المدفوع (تعديل)</th>
               <th>المتبقي</th>
               <th>وصلت مين</th>
               <th>سداد / إلغاء</th>
@@ -461,45 +463,31 @@
     } catch (e) {}
   })();
 
-  const STORAGE_KEY = 'emara_app_data_v14';
+  const EMBEDDED_BACKUP_DATA = {"apartments":{"101":{"name":"محمود ابراهيم","phone":"01122774185","elevator":false},"102":{"name":"الميثاني","phone":"01226082577","elevator":false},"103":{"name":"محمد السيد","phone":"01222915721","elevator":false},"104":{"name":"طارق ابراهيم","phone":"01014321488","elevator":false},"105":{"name":"محسن","phone":"01110380074","elevator":false},"106":{"name":"محمد اشرف","phone":"01090407128","elevator":true},"107":{"name":"ابو احمد (فرن)","phone":"01006691469","elevator":true},"108":{"name":"","phone":"","elevator":true},"109":{"name":"","phone":"","elevator":false},"201":{"name":"رضا","phone":"","elevator":false},"202":{"name":"وفيق","phone":"01156101111","elevator":true},"203":{"name":"بكر","phone":"01142648954","elevator":false},"204":{"name":"محمد طه","phone":"01002692194","elevator":true},"205":{"name":"محمد جاد","phone":"01003891049","elevator":true},"206":{"name":"بكر","phone":"01142648954","elevator":true},"207":{"name":"ابو احمد  (فرن)","phone":"01006691469","elevator":true},"208":{"name":"طارق","phone":"01093091888","elevator":true},"209":{"name":"محمد الشرقاوي","phone":"01017766472","elevator":false},"301":{"name":"احمد يسري","phone":"01100332008","elevator":true},"302":{"name":"كريم","phone":"01004267103","elevator":true},"303":{"name":"اخت ابو احمد (فرن)","phone":"01006691469","elevator":true},"304":{"name":"اخت ابو احمد (فرن)","phone":"01006691469","elevator":true},"305":{"name":"احمد عبدالعظيم","phone":"01019233300","elevator":false},"306":{"name":"ابو ايمن","phone":"01115013424","elevator":false},"307":{"name":"حافظ","phone":"01033633372","elevator":true},"308":{"name":"احمد فارق","phone":"01027973990","elevator":false},"309":{"name":"ام هبه","phone":"01027971102","elevator":true},"401":{"name":"سليمان","phone":"01288852367","elevator":false},"402":{"name":"ادولف","phone":"01285498011","elevator":true},"403":{"name":"محسن","phone":"01110380074","elevator":true},"404":{"name":"احمد كيلاني","phone":"01155292491","elevator":true},"405":{"name":"محمود بخيت","phone":"01093091888","elevator":true},"406":{"name":"ماجد كرمل","phone":"01229774684","elevator":true},"407":{"name":"محمد عبدالمنعم","phone":"01006505657","elevator":true},"408":{"name":"","phone":"","elevator":true},"409":{"name":"ك احمد","phone":"01098868433","elevator":true},"501":{"name":"محمد عادل","phone":"01029731899","elevator":false},"502":{"name":"احمد درويش","phone":"01062833372","elevator":false},"503":{"name":"محمد رمضان","phone":"0110206961","elevator":true},"504":{"name":"احمد كيلاني","phone":"01155292491","elevator":true},"505":{"name":"ك احمد","phone":"01224304303","elevator":true},"506":{"name":"احمد عبدالباسط","phone":"01098868433","elevator":true},"507":{"name":"كريم فهمي","phone":"01015747940","elevator":true},"508":{"name":"السمان","phone":"01001416864","elevator":false},"509":{"name":"","phone":"","elevator":true},"601":{"name":"احمد سمير","phone":"01096716496","elevator":true},"602":{"name":"الغرباوي","phone":"","elevator":true},"603":{"name":"محمد يوسف","phone":"01203330213","elevator":true},"604":{"name":"ك ايمن","phone":"01010696604","elevator":true},"605":{"name":"ك احمد","phone":"01098868433","elevator":true},"606":{"name":"ايهاب","phone":"01067431956","elevator":true},"607":{"name":"ام يس","phone":"01008399271","elevator":false},"608":{"name":"","phone":"","elevator":false},"609":{"name":"المجرودي","phone":"01094861761","elevator":false},"701":{"name":"هاني","phone":"01010563783","elevator":true},"702":{"name":"نبيل","phone":"01119156754","elevator":true},"703":{"name":"ابو حماصه","phone":"01229013639","elevator":true},"704":{"name":"ابو جمال","phone":"01208813662","elevator":true},"705":{"name":"ابو انس","phone":"01028389060","elevator":true},"706":{"name":"احمد كيلاني","phone":"01155292491","elevator":true},"707":{"name":"وأكد","phone":"01022288124","elevator":true},"708":{"name":"وأكد","phone":"01022288124","elevator":true},"709":{"name":"سليمان","phone":"01288852367","elevator":true},"801":{"name":"مصطفى عبدالرضي","phone":"01111132439","elevator":true},"802":{"name":"بسام","phone":"01141165024","elevator":true},"803":{"name":"اسلام ابراهيم","phone":"01011773045","elevator":true},"804":{"name":"","phone":"","elevator":true},"805":{"name":"ادهم","phone":"01013193331","elevator":true},"806":{"name":"الحاجه عزة","phone":"01126229622","elevator":true},"807":{"name":"الحاجه عزة","phone":"01126229622","elevator":true},"808":{"name":"ابو احمد (فرن)","phone":"01006691469","elevator":true},"809":{"name":"وأكد","phone":"01022288124","elevator":false},"901":{"name":"عمر","phone":"01147758759","elevator":true},"902":{"name":"ابو محمد","phone":"01064145787","elevator":true},"903":{"name":"أبومازن","phone":"01013133538","elevator":true},"904":{"name":"يوسف","phone":"01067892547","elevator":true},"905":{"name":"محمد شوقي","phone":"01093091888","elevator":true},"906":{"name":"محمد شوقي","phone":"01093091888","elevator":true},"907":{"name":"كريم عيد","phone":"01018188090","elevator":true},"908":{"name":"الحاجه شادية","phone":"01093700872","elevator":true},"909":{"name":"احمد عطوة","phone":"+962795514859","elevator":true},"1001":{"name":"اروة","phone":"01203962958","elevator":true},"1002":{"name":"مؤمن","phone":"01005569443","elevator":true},"1003":{"name":"كريم منصور","phone":"01123213528","elevator":true},"1004":{"name":"محمد شوقي","phone":"01206666832","elevator":true},"1005":{"name":"ابو عبدالله","phone":"01021857172","elevator":true},"1006":{"name":"محمود زايد","phone":"01156618824","elevator":true},"1007":{"name":"رامي","phone":"01008287116","elevator":true},"1008":{"name":"رامي","phone":"01008287116","elevator":true},"1009":{"name":"ممدوح","phone":"01001483228","elevator":true},"1101":{"name":"عوض","phone":"01126954977","elevator":true},"1102":{"name":"شعبان","phone":"01154385667","elevator":true},"1103":{"name":"شاهنده","phone":"","elevator":true},"1104":{"name":"ابراهيم طه","phone":"01225425034","elevator":true},"1105":{"name":"عصام","phone":"","elevator":true},"1106":{"name":"اسلام","phone":"01005866429","elevator":true},"1107":{"name":"رضا","phone":"01001303553","elevator":true},"1108":{"name":"نسيب كريم منصور","phone":"01123213528","elevator":true},"1109":{"name":"ام عمر","phone":"01070188581","elevator":true},"1201":{"name":"هشام","phone":"01154593130","elevator":true},"1202":{"name":"عبدالرحيم","phone":"+966507944526","elevator":true},"1203":{"name":"شريف","phone":"01118911171","elevator":true},"1204":{"name":"عبدالرحمن","phone":"","elevator":true},"1205":{"name":"احمد عبود","phone":"01151500750","elevator":true},"1206":{"name":"عبدالله","phone":"","elevator":true},"1207":{"name":"عبدالرحمن","phone":"","elevator":true},"1208":{"name":"عبدالرحمن","phone":"","elevator":true},"1209":{"name":"احمد عميرة","phone":"01272702865","elevator":true},"محل 1":{"name":"ابو احمد (فرن)","phone":"","elevator":true},"محل 2":{"name":"","phone":"","elevator":true},"محل 3":{"name":"","phone":"","elevator":true},"محل 4":{"name":"","phone":"","elevator":true},"محل 5":{"name":"","phone":"","elevator":true},"محل 6":{"name":"","phone":"","elevator":true},"محل 7":{"name":"","phone":"","elevator":true},"محل 8":{"name":"","phone":"","elevator":true},"محل 9":{"name":"","phone":"","elevator":true},"محل 10":{"name":"","phone":"","elevator":true},"محل 11":{"name":"","phone":"","elevator":true},"محل 12":{"name":"","phone":"","elevator":true},"محل 13":{"name":"","phone":"","elevator":true}},"maintenance":{"2026-12":{"101":0,"105":0,"109":100,"302":200,"402":200,"605":200,"702":200,"802":200,"803":false,"901":200,"903":false,"907":200,"1001":200,"1003":false,"1005":200,"1006":200,"1007":false,"1109":200,"1202":200,"1203":200},"2026-11":{"101":100,"102":100,"103":100,"104":100,"109":100,"201":100,"203":100,"209":100,"302":true,"305":100,"306":100,"308":100,"401":100,"402":200,"406":200,"407":200,"501":100,"502":100,"503":200,"508":100,"604":200,"605":200,"606":200,"607":100,"608":100,"609":100,"702":200,"704":200,"801":true,"802":true,"803":true,"807":200,"808":200,"809":100,"901":200,"902":200,"903":200,"907":200,"909":200,"1001":200,"1002":200,"1003":200,"1005":200,"1006":true,"1007":true,"1102":200,"1105":200,"1109":200,"1201":200,"1202":200,"1203":200},"2026-10":{"702":200,"703":200,"705":200,"709":200,"801":200,"802":200,"803":200,"808":200,"902":200,"903":200,"907":200,"909":0,"1002":200,"1007":200,"1101":200,"1102":200,"1107":200,"1201":200,"1205":200,"1206":200,"1209":200}},"expenses":[{"id":1796916974558,"date":"2026-12-08","category":"صيانة الأسانسير","paidBy":"اسلام","amount":3200,"note":""},{"id":1796917011432,"date":"2026-12-05","category":"راتب الغفير","paidBy":"اسلام","amount":300,"note":"تحت حساب الراتب"},{"id":1796897204026,"date":"2026-11-15","category":"راتب الغفير","amount":4500,"note":"راتب الغفير والزباله"},{"id":1796897214295,"date":"2026-11-15","category":"صيانة الأسانسير","amount":1295,"note":""},{"id":1796917565121,"date":"2026-10-30","category":"صيانة الأسانسير","paidBy":"اسلام","amount":80,"note":"طلبات اسانسير"}],"projects":[{"id":"proj_1796888903208","name":"مقايسة بئرا الاسانسير والمدخل","defaultAmount":1200,"payments":{"102":{"req":1200,"paid":1200},"107":{"req":1200,"paid":1200},"109":{"req":1200,"paid":1200},"202":{"req":1200,"paid":1200},"205":{"req":1200,"paid":1200},"207":{"req":1200,"paid":1200},"208":{"req":1200,"paid":1200},"209":{"req":1200,"paid":1200},"302":{"req":1200,"paid":1200},"303":{"req":1200,"paid":1200},"304":{"req":1200,"paid":1200},"305":{"req":1200,"paid":1200},"401":{"req":1200,"paid":1200},"402":{"req":1200,"paid":1200},"405":{"req":1200,"paid":1200},"406":{"req":1200,"paid":1200},"502":{"req":1200,"paid":1200},"503":{"req":1200,"paid":1200},"505":{"req":1200,"paid":1200},"506":{"req":1200,"paid":1200},"508":{"req":1200,"paid":1200},"601":{"req":1200,"paid":1200},"602":{"req":1200,"paid":1200},"604":{"req":1200,"paid":1200},"605":{"req":1200,"paid":1200},"609":{"req":1200,"paid":1200},"702":{"req":1200,"paid":1200},"709":{"req":1200,"paid":1200},"801":{"req":1200,"paid":1200},"808":{"req":1200,"paid":1200},"901":{"req":1200,"paid":1200},"905":{"req":1200,"paid":1200},"906":{"req":1200,"paid":1200},"909":{"req":1200,"paid":1200},"1001":{"req":1200,"paid":1200},"1003":{"req":1200,"paid":1200},"1004":{"req":1200,"paid":1200},"1005":{"req":1200,"paid":0},"1006":{"req":1200,"paid":1200},"1007":{"req":1200,"paid":1200},"1008":{"req":1200,"paid":1200},"1009":{"req":1200,"paid":1200},"1101":{"req":1200,"paid":1200},"1104":{"req":1200,"paid":1200},"1106":{"req":1200,"paid":1200},"1107":{"req":1200,"paid":1200},"1109":{"req":1200,"paid":1200},"1202":{"req":1200,"paid":1200},"1209":{"req":1200,"paid":1200},"محل 1":{"req":1200,"paid":1000}}},{"id":"proj_1796888960890","name":"تسليم غرفة الكهرباء","defaultAmount":3000,"payments":{}}],"collectors":{"2026-12":{"101":"محفظة العماره","102":"محفظة العماره","103":"محفظة العماره","104":"محفظة العماره","105":"محفظة العماره","106":"محفظة العماره","107":"محفظة العماره","108":"محفظة العماره","109":"ربيع","201":"محفظة العماره","202":"محفظة العماره","203":"محفظة العماره","204":"محفظة العماره","205":"محفظة العماره","206":"محفظة العماره","207":"محفظة العماره","208":"محفظة العماره","209":"محفظة العماره","301":"محفظة العماره","302":"اسلام","303":"محفظة العماره","304":"محفظة العماره","305":"محفظة العماره","306":"محفظة العماره","307":"محفظة العماره","308":"محفظة العماره","309":"محفظة العماره","401":"محفظة العماره","402":"اسلام","403":"محفظة العماره","404":"محفظة العماره","405":"محفظة العماره","406":"محفظة العماره","407":"محفظة العماره","408":"محفظة العماره","409":"محفظة العماره","501":"محفظة العماره","502":"محفظة العماره","503":"محفظة العماره","504":"محفظة العماره","505":"محفظة العماره","506":"محفظة العماره","507":"محفظة العماره","508":"محفظة العماره","509":"محفظة العماره","601":"محفظة العماره","602":"محفظة العماره","603":"محفظة العماره","604":"محفظة العماره","605":"محفظة العماره","606":"محفظة العماره","607":"محفظة العماره","608":"محفظة العماره","609":"محفظة العماره","701":"محفظة العماره","702":"محفظة العماره","703":"محفظة العماره","704":"محفظة العماره","705":"محفظة العماره","706":"محفظة العماره","707":"محفظة العماره","708":"محفظة العماره","709":"محفظة العماره","801":"محفظة العماره","802":"ربيع","803":"محفظة العماره","804":"محفظة العماره","805":"محفظة العماره","806":"محفظة العماره","807":"محفظة العماره","808":"محفظة العماره","809":"محفظة العماره","901":"محفظة العماره","902":"محفظة العماره","903":"محفظة العماره","904":"محفظة العماره","905":"محفظة العماره","906":"محفظة العماره","907":"اسلام","908":"محفظة العماره","909":"محفظة العماره","1001":"اسلام","1002":"محفظة العماره","1003":"محفظة العماره","1004":"محفظة العماره","1005":"اسلام","1006":"محفظة العماره","1007":"محفظة العماره","1008":"محفظة العماره","1009":"محفظة العماره","1101":"محفظة العماره","1102":"محفظة العماره","1103":"محفظة العماره","1104":"محفظة العماره","1105":"محفظة العماره","1106":"محفظة العماره","1107":"محفظة العماره","1108":"محفظة العماره","1109":"محفظة العماره","1201":"محفظة العماره","1202":"محفظة العماره","1203":"محفظة العماره","1204":"محفظة العماره","1205":"محفظة العماره","1206":"محفظة العماره","1207":"محفظة العماره","1208":"محفظة العماره","1209":"محفظة العماره"},"2026-11":{"105":"محفظة العماره","106":"محفظة العماره","107":"محفظة العماره","108":"محفظة العماره","202":"محفظة العماره","204":"محفظة العماره","205":"محفظة العماره","206":"محفظة العماره","207":"محفظة العماره","208":"محفظة العماره","301":"محفظة العماره","302":"محفظة العماره","303":"محفظة العماره","304":"محفظة العماره","307":"محفظة العماره","309":"محفظة العماره","402":"محفظة العماره","403":"محفظة العماره","404":"محفظة العماره","405":"محفظة العماره","406":"محفظة العماره","407":"محفظة العماره","408":"محفظة العماره","409":"محفظة العماره","503":"محفظة العماره","504":"محفظة العماره","505":"محفظة العماره","506":"محفظة العماره","507":"محفظة العماره","509":"محفظة العماره","601":"محفظة العماره","602":"محفظة العماره","603":"محفظة العماره","604":"محفظة العماره","605":"محفظة العماره","606":"محفظة العماره","607":"ربيع","608":"ربيع","609":"ربيع","701":"محفظة العماره","703":"محفظة العماره","704":"محفظة العماره","705":"محفظة العماره","706":"محفظة العماره","707":"محفظة العماره","708":"محفظة العماره","709":"محفظة العماره","801":"محفظة العماره","802":"محفظة العماره","803":"محفظة العماره","804":"محفظة العماره","805":"محفظة العماره","806":"محفظة العماره","807":"محفظة العماره","808":"محفظة العماره","901":"محفظة العماره","902":"محفظة العماره","903":"محفظة العماره","904":"محفظة العماره","905":"محفظة العماره","906":"محفظة العماره","907":"محفظة العماره","908":"محفظة العماره","909":"محفظة العماره","1001":"محفظة العماره","1002":"محفظة العماره","1003":"محفظة العماره","1004":"محفظة العماره","1005":"محفظة العماره","1006":"محفظة العماره","1007":"محفظة العماره","1008":"محفظة العماره","1009":"محفظة العماره","1101":"محفظة العماره","1102":"محفظة العماره","1103":"محفظة العماره","1104":"محفظة العماره","1105":"محفظة العماره","1106":"محفظة العماره","1107":"محفظة العماره","1108":"محفظة العماره","1109":"محفظة العماره","1201":"محفظة العماره","1202":"محفظة العماره","1203":"محفظة العماره","1204":"محفظة العماره","1205":"محفظة العماره","1206":"محفظة العماره","1207":"محفظة العماره","1208":"محفظة العماره","1209":"محفظة العماره"},"2026-10":{"702":"اسلام","705":"اسلام","801":"اسلام","802":"اسلام","803":"اسلام","808":"اسلام","902":"اسلام","903":"اسلام","907":"اسلام","909":"اسلام","1002":"اسلام","1007":"اسلام","1101":"اسلام","1102":"اسلام","1107":"اسلام","1201":"اسلام","1205":"اسلام","1206":"اسلام","1209":"ربيع"}},"projectCollectors":{},"collectorsList":["محفظة العماره","اسلام","ربيع"],"maintenancePeople":["ربيع","اسلام","محفظة العماره"],"projectPeople":["محمد عبد الستار","محفظة العماره"],"expensePeople":["اسلام"]};
+
+  const STORAGE_KEY = 'emara_app_data_v15';
   function getDefaultDB() {
-    return {
-      apartments: {},
-      maintenance: {},
-      collectors: {},
-      projectCollectors: {},
-      maintenancePeople: [],
-      projectPeople: [],
-      expensePeople: [],
-      expenses: [],
-      projects: [
-        { id: 'finishing', name: 'تشطيب وواجهات', defaultAmount: 0, payments: {} },
-        { id: 'meters', name: 'عدادات ومقايسات', defaultAmount: 0, payments: {} }
-      ]
-    };
+    return normalizeRemoteDB(EMBEDDED_BACKUP_DATA);
   }
 
   function loadInitialDB() {
     try {
       const current = localStorage.getItem(STORAGE_KEY);
-      if (current) return JSON.parse(current);
+      if (current) return normalizeRemoteDB(JSON.parse(current));
 
-      const oldKeys = ['emara_app_data_v13', 'emara_app_data_v12', 'emara_app_data_v11', 'emara_app_data_v10', 'emara_app_data_v9', 'emara_app_data_v8', 'emara_app_data_v7', 'emara_app_data_v6', 'emara_app_data_v5', 'emara_app_data_v4', 'emara_app_data_v3', 'emara_app_data_v2', 'emara_app_data_v1'];
+      const oldKeys = ['emara_app_data_v14', 'emara_app_data_v13', 'emara_app_data_v12', 'emara_app_data_v11', 'emara_app_data_v10', 'emara_app_data_v9', 'emara_app_data_v8', 'emara_app_data_v7', 'emara_app_data_v6', 'emara_app_data_v5', 'emara_app_data_v4', 'emara_app_data_v3', 'emara_app_data_v2', 'emara_app_data_v1'];
       for (const k of oldKeys) {
         const oldRaw = localStorage.getItem(k);
         if (oldRaw) {
-          const parsed = JSON.parse(oldRaw);
-          if (!parsed.collectors) parsed.collectors = {};
-          if (!parsed.projectCollectors) parsed.projectCollectors = {};
-          if (!Array.isArray(parsed.maintenancePeople)) parsed.maintenancePeople = [];
-          if (!Array.isArray(parsed.projectPeople)) parsed.projectPeople = [];
-          if (!Array.isArray(parsed.expensePeople)) parsed.expensePeople = [];
+          const parsed = normalizeRemoteDB(JSON.parse(oldRaw));
           localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
           return parsed;
         }
       }
     } catch (e) {}
-    return getDefaultDB();
+    const seeded = getDefaultDB();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
+    return seeded;
   }
 
   let db = loadInitialDB();
@@ -838,7 +826,20 @@
   }
 
   function normalizeRemoteDB(remoteData) {
-    const base = getDefaultDB();
+    const base = {
+      apartments: {},
+      maintenance: {},
+      collectors: {},
+      projectCollectors: {},
+      maintenancePeople: [],
+      projectPeople: [],
+      expensePeople: [],
+      expenses: [],
+      projects: [
+        { id: 'finishing', name: 'تشطيب وواجهات', defaultAmount: 0, payments: {} },
+        { id: 'meters', name: 'عدادات ومقايسات', defaultAmount: 0, payments: {} }
+      ]
+    };
     if (!remoteData || typeof remoteData !== 'object') return base;
     const merged = {
       apartments: remoteData.apartments || {},
@@ -886,11 +887,21 @@
       }
     });
 
-    allProjectUnits.forEach(item => {
-      if (!merged.apartments[item.num]) {
-        merged.apartments[item.num] = { name: '', phone: '', elevator: !item.isShop };
+    for (let floor = 1; floor <= 12; floor++) {
+      for (let apt = 1; apt <= 9; apt++) {
+        const aptNum = `${floor}0${apt}`;
+        if (!merged.apartments[aptNum]) {
+          merged.apartments[aptNum] = { name: '', phone: '', elevator: true };
+        }
       }
-    });
+    }
+    for (let shop = 1; shop <= 13; shop++) {
+      const shopKey = `محل ${shop}`;
+      if (!merged.apartments[shopKey]) {
+        merged.apartments[shopKey] = { name: '', phone: '', elevator: false };
+      }
+    }
+
     return merged;
   }
 
@@ -1036,6 +1047,14 @@
     return sum;
   }
 
+  function updateMaintenancePaid(monthKey, aptNum, rawVal) {
+    if (!db.maintenance[monthKey]) db.maintenance[monthKey] = {};
+    const parsed = parseFloat(rawVal);
+    db.maintenance[monthKey][aptNum] = (!isNaN(parsed) && parsed >= 0) ? parsed : 0;
+    saveDB();
+    renderMaintenance();
+  }
+
   function renderMaintenance() {
     refreshSectionDropdowns('maintenance');
     const monthKey = getSelectedMonthKey();
@@ -1110,7 +1129,7 @@
           </button>
         </td>
         <td><strong>${fee}</strong></td>
-        <td style="color:${paid > 0 ? 'var(--success)' : '#64748b'}; font-weight:bold;">${paid.toLocaleString()}</td>
+        <td><input type="number" min="0" step="any" class="paid-edit" value="${paid}" onchange="updateMaintenancePaid('${monthKey}', '${item.num}', this.value)"></td>
         <td>${remDisplay}</td>
         <td>
           <select class="collector-select" onchange="setMaintenanceCollector('${monthKey}', '${item.num}', this.value)">
@@ -1414,7 +1433,7 @@
         <td><strong>${item.label}</strong></td>
         <td><input type="text" class="inline-edit" value="${apt.name || ''}" placeholder="الاسم" onchange="updateAptField('${item.num}', 'name', this.value)"></td>
         <td><input type="number" class="inline-edit" style="min-width:75px;" value="${req}" onchange="updateProjAmount('${proj.id}', '${item.num}', 'req', this.value)"></td>
-        <td><input type="number" class="inline-edit" style="min-width:75px; color:var(--success); font-weight:bold;" value="${paid}" onchange="updateProjAmount('${proj.id}', '${item.num}', 'paid', this.value)"></td>
+        <td><input type="number" min="0" step="any" class="paid-edit" value="${paid}" onchange="updateProjAmount('${proj.id}', '${item.num}', 'paid', this.value)"></td>
         <td style="color:${rem > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight:bold;">${rem.toLocaleString()}</td>
         <td>
           <select class="collector-select" onchange="setProjectCollector('${proj.id}', '${item.num}', this.value)">
@@ -1455,7 +1474,8 @@
     const proj = db.projects.find(p => p.id === projId);
     if (!proj.payments) proj.payments = {};
     if (!proj.payments[aptNum]) proj.payments[aptNum] = { req: proj.defaultAmount, paid: 0 };
-    proj.payments[aptNum][field] = parseFloat(val) || 0;
+    const parsed = parseFloat(val);
+    proj.payments[aptNum][field] = (!isNaN(parsed) && parsed >= 0) ? parsed : 0;
     saveDB();
     renderProjectTable();
   }
