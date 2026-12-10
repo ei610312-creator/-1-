@@ -162,19 +162,19 @@
           <option value="paid">تم الدفع</option>
         </select>
         <select id="collectorFilter" onchange="renderMaintenance()">
-          <option value="all">وصلت مين: الكل</option>
+          <option value="all">وصلت مين (الصيانة): الكل</option>
         </select>
         <span style="display:inline-flex; gap:5px; align-items:center; flex-wrap:wrap;">
-          <input type="text" id="newMaintCollectorInput" placeholder="اكتب اسم المستلم..." style="width:140px;">
-          <button type="button" class="btn" style="padding:6px 10px; font-size:0.82rem;" onclick="addNewCollector('maintenance')">+ إضافة شخص</button>
-          <select id="removeMaintCollectorSelect" style="width:130px; font-size:0.82rem;"></select>
-          <button type="button" class="btn btn-danger" style="padding:6px 9px; font-size:0.8rem;" onclick="removeCustomCollector('removeMaintCollectorSelect')">🗑️ مسح شخص</button>
+          <input type="text" id="newMaintCollectorInput" placeholder="مستلم صيانة جديد..." style="width:145px;">
+          <button type="button" class="btn" style="padding:6px 10px; font-size:0.82rem;" onclick="addSectionPerson('maintenance')">+ إضافة شخص</button>
+          <select id="removeMaintCollectorSelect" style="width:135px; font-size:0.82rem;"></select>
+          <button type="button" class="btn btn-danger" style="padding:6px 9px; font-size:0.8rem;" onclick="removeSectionPerson('maintenance')">🗑️ مسح شخص</button>
         </span>
         <input type="text" id="searchApt" placeholder="بحث برقم الشقة أو الاسم..." onkeyup="renderMaintenance()" style="flex:1; min-width:150px;">
       </div>
 
       <div class="holder-summary-box">
-        <div class="holder-summary-title">💼 إجمالي المحصّل مع كل شخص في الشهر + إجمالي الكل:</div>
+        <div class="holder-summary-title">💼 إجمالي محصّل الصيانة مع كل شخص في الشهر + إجمالي الكل:</div>
         <div class="stats-grid" id="maintHolderTotals" style="margin-bottom:0;"></div>
       </div>
 
@@ -298,10 +298,10 @@
         <label for="expPayerSelect" style="font-weight:bold;">دفع مين:</label>
         <select id="expPayerSelect" class="collector-select"></select>
         <span style="display:inline-flex; gap:5px; align-items:center; flex-wrap:wrap;">
-          <input type="text" id="newExpPayerInput" placeholder="اكتب اسم الشخص..." style="width:140px;">
-          <button type="button" class="btn" style="padding:6px 10px; font-size:0.82rem;" onclick="addNewCollector('expenses')">+ إضافة شخص</button>
-          <select id="removeExpPayerSelect" style="width:130px; font-size:0.82rem;"></select>
-          <button type="button" class="btn btn-danger" style="padding:6px 9px; font-size:0.8rem;" onclick="removeCustomCollector('removeExpPayerSelect')">🗑️ مسح شخص</button>
+          <input type="text" id="newExpPayerInput" placeholder="شخص دافع جديد..." style="width:145px;">
+          <button type="button" class="btn" style="padding:6px 10px; font-size:0.82rem;" onclick="addSectionPerson('expenses')">+ إضافة شخص</button>
+          <select id="removeExpPayerSelect" style="width:135px; font-size:0.82rem;"></select>
+          <button type="button" class="btn btn-danger" style="padding:6px 9px; font-size:0.8rem;" onclick="removeSectionPerson('expenses')">🗑️ مسح شخص</button>
         </span>
         <input type="number" id="expAmount" placeholder="المبلغ (جنيه)" style="width:130px;">
         <input type="text" id="expNote" placeholder="ملاحظات (اختياري)" style="flex:1; min-width:140px;">
@@ -361,7 +361,7 @@
       </div>
 
       <div class="holder-summary-box">
-        <div class="holder-summary-title">💼 إجمالي اللي أخده كل شخص في البند + إجمالي الكل:</div>
+        <div class="holder-summary-title">💼 إجمالي محصّل المقايسة مع كل شخص في البند + إجمالي الكل:</div>
         <div class="stats-grid" id="projHolderTotals" style="margin-bottom:0;"></div>
       </div>
 
@@ -392,13 +392,13 @@
           <option value="settled">خالصة السداد</option>
         </select>
         <select id="projCollectorFilter" onchange="renderProjectTable()">
-          <option value="all">وصلت مين: الكل</option>
+          <option value="all">وصلت مين (المقايسة): الكل</option>
         </select>
         <span style="display:inline-flex; gap:5px; align-items:center; flex-wrap:wrap;">
-          <input type="text" id="newProjCollectorInput" placeholder="اكتب اسم المستلم..." style="width:140px;">
-          <button type="button" class="btn" style="padding:6px 10px; font-size:0.82rem;" onclick="addNewCollector('projects')">+ إضافة شخص</button>
-          <select id="removeProjCollectorSelect" style="width:130px; font-size:0.82rem;"></select>
-          <button type="button" class="btn btn-danger" style="padding:6px 9px; font-size:0.8rem;" onclick="removeCustomCollector('removeProjCollectorSelect')">🗑️ مسح شخص</button>
+          <input type="text" id="newProjCollectorInput" placeholder="مستلم مقايسة جديد..." style="width:145px;">
+          <button type="button" class="btn" style="padding:6px 10px; font-size:0.82rem;" onclick="addSectionPerson('projects')">+ إضافة شخص</button>
+          <select id="removeProjCollectorSelect" style="width:135px; font-size:0.82rem;"></select>
+          <button type="button" class="btn btn-danger" style="padding:6px 9px; font-size:0.8rem;" onclick="removeSectionPerson('projects')">🗑️ مسح شخص</button>
         </span>
         <input type="text" id="projSearch" placeholder="بحث برقم الشقة أو المحل أو الاسم..." onkeyup="renderProjectTable()" style="flex:1; min-width:150px;">
       </div>
@@ -461,14 +461,16 @@
     } catch (e) {}
   })();
 
-  const STORAGE_KEY = 'emara_app_data_v13';
+  const STORAGE_KEY = 'emara_app_data_v14';
   function getDefaultDB() {
     return {
       apartments: {},
       maintenance: {},
       collectors: {},
       projectCollectors: {},
-      collectorsList: [],
+      maintenancePeople: [],
+      projectPeople: [],
+      expensePeople: [],
       expenses: [],
       projects: [
         { id: 'finishing', name: 'تشطيب وواجهات', defaultAmount: 0, payments: {} },
@@ -482,14 +484,16 @@
       const current = localStorage.getItem(STORAGE_KEY);
       if (current) return JSON.parse(current);
 
-      const oldKeys = ['emara_app_data_v12', 'emara_app_data_v11', 'emara_app_data_v10', 'emara_app_data_v9', 'emara_app_data_v8', 'emara_app_data_v7', 'emara_app_data_v6', 'emara_app_data_v5', 'emara_app_data_v4', 'emara_app_data_v3', 'emara_app_data_v2', 'emara_app_data_v1'];
+      const oldKeys = ['emara_app_data_v13', 'emara_app_data_v12', 'emara_app_data_v11', 'emara_app_data_v10', 'emara_app_data_v9', 'emara_app_data_v8', 'emara_app_data_v7', 'emara_app_data_v6', 'emara_app_data_v5', 'emara_app_data_v4', 'emara_app_data_v3', 'emara_app_data_v2', 'emara_app_data_v1'];
       for (const k of oldKeys) {
         const oldRaw = localStorage.getItem(k);
         if (oldRaw) {
           const parsed = JSON.parse(oldRaw);
           if (!parsed.collectors) parsed.collectors = {};
           if (!parsed.projectCollectors) parsed.projectCollectors = {};
-          if (!Array.isArray(parsed.collectorsList)) parsed.collectorsList = [];
+          if (!Array.isArray(parsed.maintenancePeople)) parsed.maintenancePeople = [];
+          if (!Array.isArray(parsed.projectPeople)) parsed.projectPeople = [];
+          if (!Array.isArray(parsed.expensePeople)) parsed.expensePeople = [];
           localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
           return parsed;
         }
@@ -500,22 +504,44 @@
 
   let db = loadInitialDB();
 
-  function ensureCollectorsStructure() {
-    if (!Array.isArray(db.collectorsList)) {
-      db.collectorsList = [];
-    }
+  function ensurePeopleListsStructure() {
+    if (!Array.isArray(db.maintenancePeople)) db.maintenancePeople = [];
+    if (!Array.isArray(db.projectPeople)) db.projectPeople = [];
+    if (!Array.isArray(db.expensePeople)) db.expensePeople = [];
+
+    Object.keys(db.collectors || {}).forEach(monthKey => {
+      const mMap = db.collectors[monthKey];
+      if (mMap && typeof mMap === 'object') {
+        Object.keys(mMap).forEach(aptNum => {
+          const who = mMap[aptNum];
+          if (who && !db.maintenancePeople.includes(who)) db.maintenancePeople.push(who);
+        });
+      }
+    });
+
+    Object.keys(db.projectCollectors || {}).forEach(projId => {
+      const pMap = db.projectCollectors[projId];
+      if (pMap && typeof pMap === 'object') {
+        Object.keys(pMap).forEach(unitNum => {
+          const who = pMap[unitNum];
+          if (who && !db.projectPeople.includes(who)) db.projectPeople.push(who);
+        });
+      }
+    });
+
     if (Array.isArray(db.expenses)) {
       db.expenses.forEach(exp => {
-        if (exp && exp.paidBy && !db.collectorsList.includes(exp.paidBy)) {
-          db.collectorsList.push(exp.paidBy);
+        if (exp && exp.paidBy && !db.expensePeople.includes(exp.paidBy)) {
+          db.expensePeople.push(exp.paidBy);
         }
       });
     }
+
     if (!db.collectors || typeof db.collectors !== 'object') db.collectors = {};
     if (!db.projectCollectors || typeof db.projectCollectors !== 'object') db.projectCollectors = {};
   }
 
-  ensureCollectorsStructure();
+  ensurePeopleListsStructure();
 
   const maintenanceApts = [];
   const allProjectUnits = [];
@@ -540,69 +566,93 @@
     }
   }
 
-  function getAllCollectors() {
-    ensureCollectorsStructure();
-    return db.collectorsList;
+  function getPeopleForSection(section) {
+    ensurePeopleListsStructure();
+    if (section === 'maintenance') return db.maintenancePeople;
+    if (section === 'projects') return db.projectPeople;
+    if (section === 'expenses') return db.expensePeople;
+    return [];
   }
 
-  function refreshCollectorDropdowns(selectPayerValue = null) {
-    const list = getAllCollectors();
+  function refreshSectionDropdowns(section, selectedValue = null) {
+    const list = getPeopleForSection(section);
     const optionsHtml = list.length
       ? list.map(name => `<option value="${name}">${name}</option>`).join('')
       : `<option value="">-- أضف شخص أولاً --</option>`;
 
-    const removeOptionsHtml = list.length
+    const removeHtml = list.length
       ? list.map(name => `<option value="${name}">${name}</option>`).join('')
       : `<option value="">لا يوجد أسماء</option>`;
 
-    const maintFilter = document.getElementById('collectorFilter');
-    if (maintFilter) {
-      const prev = maintFilter.value || 'all';
-      const filterOpts = list.map(name => `<option value="${name}">${name}</option>`).join('');
-      maintFilter.innerHTML = `<option value="all">وصلت مين: الكل</option>${filterOpts}`;
-      if ([...maintFilter.options].some(o => o.value === prev)) maintFilter.value = prev;
+    if (section === 'maintenance') {
+      const filterEl = document.getElementById('collectorFilter');
+      if (filterEl) {
+        const prev = filterEl.value || 'all';
+        const filterOpts = list.map(name => `<option value="${name}">${name}</option>`).join('');
+        filterEl.innerHTML = `<option value="all">وصلت مين (الصيانة): الكل</option>${filterOpts}`;
+        if ([...filterEl.options].some(o => o.value === prev)) filterEl.value = prev;
+      }
+      const remEl = document.getElementById('removeMaintCollectorSelect');
+      if (remEl) {
+        const prev = remEl.value || '';
+        remEl.innerHTML = removeHtml;
+        if (prev && [...remEl.options].some(o => o.value === prev)) remEl.value = prev;
+      }
     }
 
-    const projFilter = document.getElementById('projCollectorFilter');
-    if (projFilter) {
-      const prev = projFilter.value || 'all';
-      const filterOpts = list.map(name => `<option value="${name}">${name}</option>`).join('');
-      projFilter.innerHTML = `<option value="all">وصلت مين: الكل</option>${filterOpts}`;
-      if ([...projFilter.options].some(o => o.value === prev)) projFilter.value = prev;
+    if (section === 'projects') {
+      const filterEl = document.getElementById('projCollectorFilter');
+      if (filterEl) {
+        const prev = filterEl.value || 'all';
+        const filterOpts = list.map(name => `<option value="${name}">${name}</option>`).join('');
+        filterEl.innerHTML = `<option value="all">وصلت مين (المقايسة): الكل</option>${filterOpts}`;
+        if ([...filterEl.options].some(o => o.value === prev)) filterEl.value = prev;
+      }
+      const remEl = document.getElementById('removeProjCollectorSelect');
+      if (remEl) {
+        const prev = remEl.value || '';
+        remEl.innerHTML = removeHtml;
+        if (prev && [...remEl.options].some(o => o.value === prev)) remEl.value = prev;
+      }
     }
 
-    const expPayerSelect = document.getElementById('expPayerSelect');
-    if (expPayerSelect) {
-      const prev = selectPayerValue || expPayerSelect.value || (list[0] || '');
-      expPayerSelect.innerHTML = optionsHtml;
-      if (prev && [...expPayerSelect.options].some(o => o.value === prev)) expPayerSelect.value = prev;
+    if (section === 'expenses') {
+      const payerSel = document.getElementById('expPayerSelect');
+      if (payerSel) {
+        const prev = selectedValue || payerSel.value || (list[0] || '');
+        payerSel.innerHTML = optionsHtml;
+        if (prev && [...payerSel.options].some(o => o.value === prev)) payerSel.value = prev;
+      }
+      const filterEl = document.getElementById('expPayerFilter');
+      if (filterEl) {
+        const prev = filterEl.value || 'all';
+        const filterOpts = list.map(name => `<option value="${name}">${name}</option>`).join('');
+        filterEl.innerHTML = `<option value="all">دفع مين: الكل</option>${filterOpts}`;
+        if ([...filterEl.options].some(o => o.value === prev)) filterEl.value = prev;
+      }
+      const remEl = document.getElementById('removeExpPayerSelect');
+      if (remEl) {
+        const prev = remEl.value || '';
+        remEl.innerHTML = removeHtml;
+        if (prev && [...remEl.options].some(o => o.value === prev)) remEl.value = prev;
+      }
     }
-
-    const expPayerFilter = document.getElementById('expPayerFilter');
-    if (expPayerFilter) {
-      const prev = expPayerFilter.value || 'all';
-      const filterOpts = list.map(name => `<option value="${name}">${name}</option>`).join('');
-      expPayerFilter.innerHTML = `<option value="all">دفع مين: الكل</option>${filterOpts}`;
-      if ([...expPayerFilter.options].some(o => o.value === prev)) expPayerFilter.value = prev;
-    }
-
-    ['removeMaintCollectorSelect', 'removeExpPayerSelect', 'removeProjCollectorSelect'].forEach(selId => {
-      const sel = document.getElementById(selId);
-      if (!sel) return;
-      const prev = sel.value || '';
-      sel.innerHTML = removeOptionsHtml;
-      if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
-    });
   }
 
-  function addNewCollector(contextType) {
-    ensureCollectorsStructure();
+  function refreshAllCollectorDropdowns() {
+    refreshSectionDropdowns('maintenance');
+    refreshSectionDropdowns('projects');
+    refreshSectionDropdowns('expenses');
+  }
+
+  function addSectionPerson(section) {
+    ensurePeopleListsStructure();
     const inputMap = {
+      maintenance: 'newMaintCollectorInput',
       projects: 'newProjCollectorInput',
-      expenses: 'newExpPayerInput',
-      maintenance: 'newMaintCollectorInput'
+      expenses: 'newExpPayerInput'
     };
-    const inputEl = document.getElementById(inputMap[contextType] || 'newMaintCollectorInput');
+    const inputEl = document.getElementById(inputMap[section]);
     if (!inputEl) return;
 
     const newName = inputEl.value.trim();
@@ -611,75 +661,93 @@
       return;
     }
 
-    if (!db.collectorsList.includes(newName)) {
-      db.collectorsList.push(newName);
+    const list = getPeopleForSection(section);
+    if (!list.includes(newName)) {
+      list.push(newName);
       saveDB();
     }
 
     inputEl.value = '';
-    refreshCollectorDropdowns(contextType === 'expenses' ? newName : null);
-    renderMaintenance();
-    renderExpenses();
-    renderProjectTable();
+    refreshSectionDropdowns(section, section === 'expenses' ? newName : null);
+    if (section === 'maintenance') renderMaintenance();
+    if (section === 'projects') renderProjectTable();
+    if (section === 'expenses') renderExpenses();
   }
 
-  function removeCustomCollector(selectId) {
-    ensureCollectorsStructure();
-    const sel = document.getElementById(selectId);
+  function removeSectionPerson(section) {
+    ensurePeopleListsStructure();
+    const selMap = {
+      maintenance: 'removeMaintCollectorSelect',
+      projects: 'removeProjCollectorSelect',
+      expenses: 'removeExpPayerSelect'
+    };
+    const sel = document.getElementById(selMap[section]);
     if (!sel) return;
+
     const targetName = sel.value;
     if (!targetName) {
-      alert('لا يوجد شخص لمسحه');
+      alert('لا يوجد شخص لمسحه في هذا القسم');
       return;
     }
-    if (!confirm(`هل أنت متأكد من مسح "${targetName}" من القائمة؟`)) return;
+    if (!confirm(`هل أنت متأكد من مسح "${targetName}" من هذا القسم؟`)) return;
 
-    db.collectorsList = db.collectorsList.filter(name => name !== targetName);
-    const fallbackName = db.collectorsList[0] || '';
-
-    Object.keys(db.collectors || {}).forEach(monthKey => {
-      const monthMap = db.collectors[monthKey];
-      if (monthMap && typeof monthMap === 'object') {
-        Object.keys(monthMap).forEach(aptNum => {
-          if (monthMap[aptNum] === targetName) {
-            if (fallbackName) monthMap[aptNum] = fallbackName;
-            else delete monthMap[aptNum];
-          }
-        });
-      }
-    });
-
-    Object.keys(db.projectCollectors || {}).forEach(projId => {
-      const projMap = db.projectCollectors[projId];
-      if (projMap && typeof projMap === 'object') {
-        Object.keys(projMap).forEach(unitNum => {
-          if (projMap[unitNum] === targetName) {
-            if (fallbackName) projMap[unitNum] = fallbackName;
-            else delete projMap[unitNum];
-          }
-        });
-      }
-    });
-
-    if (Array.isArray(db.expenses)) {
-      db.expenses.forEach(exp => {
-        if (exp && exp.paidBy === targetName) exp.paidBy = fallbackName;
+    if (section === 'maintenance') {
+      db.maintenancePeople = db.maintenancePeople.filter(n => n !== targetName);
+      const fallback = db.maintenancePeople[0] || '';
+      Object.keys(db.collectors || {}).forEach(monthKey => {
+        const mMap = db.collectors[monthKey];
+        if (mMap && typeof mMap === 'object') {
+          Object.keys(mMap).forEach(aptNum => {
+            if (mMap[aptNum] === targetName) {
+              if (fallback) mMap[aptNum] = fallback;
+              else delete mMap[aptNum];
+            }
+          });
+        }
       });
+      saveDB();
+      refreshSectionDropdowns('maintenance');
+      renderMaintenance();
     }
 
-    saveDB();
-    refreshCollectorDropdowns();
-    renderMaintenance();
-    renderExpenses();
-    renderProjectTable();
+    if (section === 'projects') {
+      db.projectPeople = db.projectPeople.filter(n => n !== targetName);
+      const fallback = db.projectPeople[0] || '';
+      Object.keys(db.projectCollectors || {}).forEach(projId => {
+        const pMap = db.projectCollectors[projId];
+        if (pMap && typeof pMap === 'object') {
+          Object.keys(pMap).forEach(unitNum => {
+            if (pMap[unitNum] === targetName) {
+              if (fallback) pMap[unitNum] = fallback;
+              else delete pMap[unitNum];
+            }
+          });
+        }
+      });
+      saveDB();
+      refreshSectionDropdowns('projects');
+      renderProjectTable();
+    }
+
+    if (section === 'expenses') {
+      db.expensePeople = db.expensePeople.filter(n => n !== targetName);
+      const fallback = db.expensePeople[0] || '';
+      if (Array.isArray(db.expenses)) {
+        db.expenses.forEach(exp => {
+          if (exp && exp.paidBy === targetName) exp.paidBy = fallback;
+        });
+      }
+      saveDB();
+      refreshSectionDropdowns('expenses');
+      renderExpenses();
+    }
   }
 
-  function renderHolderTotalsCards(containerId, totalsByHolder, grandTotal) {
+  function renderHolderTotalsCards(containerId, list, totalsByHolder, grandTotal) {
     const container = document.getElementById(containerId);
     if (!container) return;
-    const list = getAllCollectors();
 
-    const cardsHtml = list.map((name, idx) => {
+    const cardsHtml = (list || []).map((name, idx) => {
       const amt = totalsByHolder[name] || 0;
       const colorClass = idx === 0 ? 'stat-box' : 'stat-box green';
       return `
@@ -701,16 +769,16 @@
   }
 
   function getMaintenanceCollector(monthKey, aptNum) {
-    ensureCollectorsStructure();
-    const defaultHolder = db.collectorsList[0] || '';
+    ensurePeopleListsStructure();
+    const defaultHolder = db.maintenancePeople[0] || '';
     if (!db.collectors[monthKey]) return defaultHolder;
     const assigned = db.collectors[monthKey][aptNum];
-    if (assigned && db.collectorsList.includes(assigned)) return assigned;
+    if (assigned && db.maintenancePeople.includes(assigned)) return assigned;
     return defaultHolder;
   }
 
   function setMaintenanceCollector(monthKey, aptNum, who) {
-    ensureCollectorsStructure();
+    ensurePeopleListsStructure();
     if (!db.collectors[monthKey]) db.collectors[monthKey] = {};
     db.collectors[monthKey][aptNum] = who;
     saveDB();
@@ -718,16 +786,16 @@
   }
 
   function getProjectCollector(projId, unitNum) {
-    ensureCollectorsStructure();
-    const defaultHolder = db.collectorsList[0] || '';
+    ensurePeopleListsStructure();
+    const defaultHolder = db.projectPeople[0] || '';
     if (!db.projectCollectors[projId]) return defaultHolder;
     const assigned = db.projectCollectors[projId][unitNum];
-    if (assigned && db.collectorsList.includes(assigned)) return assigned;
+    if (assigned && db.projectPeople.includes(assigned)) return assigned;
     return defaultHolder;
   }
 
   function setProjectCollector(projId, unitNum, who) {
-    ensureCollectorsStructure();
+    ensurePeopleListsStructure();
     if (!db.projectCollectors[projId]) db.projectCollectors[projId] = {};
     db.projectCollectors[projId][unitNum] = who;
     saveDB();
@@ -735,18 +803,18 @@
   }
 
   function getExpensePayer(exp) {
-    ensureCollectorsStructure();
-    const defaultHolder = db.collectorsList[0] || '';
+    ensurePeopleListsStructure();
+    const defaultHolder = db.expensePeople[0] || '';
     if (!exp || !exp.paidBy) return defaultHolder;
-    if (db.collectorsList.includes(exp.paidBy)) return exp.paidBy;
+    if (db.expensePeople.includes(exp.paidBy)) return exp.paidBy;
     return defaultHolder;
   }
 
   function updateExpensePayer(expId, who) {
-    ensureCollectorsStructure();
+    ensurePeopleListsStructure();
     const exp = db.expenses.find(e => e.id === expId);
     if (!exp) return;
-    if (who && !db.collectorsList.includes(who)) db.collectorsList.push(who);
+    if (who && !db.expensePeople.includes(who)) db.expensePeople.push(who);
     exp.paidBy = who;
     saveDB();
     renderExpenses();
@@ -777,15 +845,47 @@
       maintenance: remoteData.maintenance || {},
       collectors: remoteData.collectors || {},
       projectCollectors: remoteData.projectCollectors || {},
-      collectorsList: Array.isArray(remoteData.collectorsList) ? [...remoteData.collectorsList] : [],
+      maintenancePeople: Array.isArray(remoteData.maintenancePeople) ? [...remoteData.maintenancePeople] : [],
+      projectPeople: Array.isArray(remoteData.projectPeople) ? [...remoteData.projectPeople] : [],
+      expensePeople: Array.isArray(remoteData.expensePeople) ? [...remoteData.expensePeople] : [],
       expenses: Array.isArray(remoteData.expenses) ? remoteData.expenses : [],
       projects: Array.isArray(remoteData.projects) ? remoteData.projects : base.projects
     };
-    merged.expenses.forEach(exp => {
-      if (exp && exp.paidBy && !merged.collectorsList.includes(exp.paidBy)) {
-        merged.collectorsList.push(exp.paidBy);
+
+    if (Array.isArray(remoteData.collectorsList)) {
+      remoteData.collectorsList.forEach(name => {
+        if (name && !merged.maintenancePeople.includes(name)) merged.maintenancePeople.push(name);
+        if (name && !merged.projectPeople.includes(name)) merged.projectPeople.push(name);
+        if (name && !merged.expensePeople.includes(name)) merged.expensePeople.push(name);
+      });
+    }
+
+    Object.keys(merged.collectors || {}).forEach(mKey => {
+      const mMap = merged.collectors[mKey];
+      if (mMap && typeof mMap === 'object') {
+        Object.keys(mMap).forEach(apt => {
+          const who = mMap[apt];
+          if (who && !merged.maintenancePeople.includes(who)) merged.maintenancePeople.push(who);
+        });
       }
     });
+
+    Object.keys(merged.projectCollectors || {}).forEach(pId => {
+      const pMap = merged.projectCollectors[pId];
+      if (pMap && typeof pMap === 'object') {
+        Object.keys(pMap).forEach(u => {
+          const who = pMap[u];
+          if (who && !merged.projectPeople.includes(who)) merged.projectPeople.push(who);
+        });
+      }
+    });
+
+    merged.expenses.forEach(exp => {
+      if (exp && exp.paidBy && !merged.expensePeople.includes(exp.paidBy)) {
+        merged.expensePeople.push(exp.paidBy);
+      }
+    });
+
     allProjectUnits.forEach(item => {
       if (!merged.apartments[item.num]) {
         merged.apartments[item.num] = { name: '', phone: '', elevator: !item.isShop };
@@ -795,7 +895,7 @@
   }
 
   function refreshAllViews() {
-    refreshCollectorDropdowns();
+    refreshAllCollectorDropdowns();
     renderMaintenance();
     renderExpenses();
     updateProjectSelector();
@@ -890,7 +990,7 @@
     document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
     document.getElementById(tabId).classList.add('active');
     btn.classList.add('active');
-    refreshCollectorDropdowns();
+    refreshAllCollectorDropdowns();
     if (tabId === 'expenses') renderExpenses();
     if (tabId === 'projects') updateProjectSelector();
   }
@@ -937,7 +1037,7 @@
   }
 
   function renderMaintenance() {
-    refreshCollectorDropdowns();
+    refreshSectionDropdowns('maintenance');
     const monthKey = getSelectedMonthKey();
     const monthText = document.getElementById('selMonth').selectedOptions[0].textContent;
     const yearText = document.getElementById('selYear').value;
@@ -954,9 +1054,9 @@
     tbody.innerHTML = '';
 
     let collected = 0, target = 0, remainingTotal = 0, settledCount = 0;
-    const collectorsList = getAllCollectors();
+    const maintPeople = getPeopleForSection('maintenance');
     const holderTotals = {};
-    collectorsList.forEach(name => { holderTotals[name] = 0; });
+    maintPeople.forEach(name => { holderTotals[name] = 0; });
 
     maintenanceApts.forEach(item => {
       const apt = db.apartments[item.num];
@@ -985,8 +1085,8 @@
         ? `<span style="color:var(--success); font-weight:bold;">0</span>`
         : `<span style="color:var(--danger); font-weight:bold;">${diff.toLocaleString()}</span>`;
 
-      const collectorOptionsHtml = collectorsList.length
-        ? collectorsList.map(opt => `<option value="${opt}" ${collector === opt ? 'selected' : ''}>${opt}</option>`).join('')
+      const collectorOptionsHtml = maintPeople.length
+        ? maintPeople.map(opt => `<option value="${opt}" ${collector === opt ? 'selected' : ''}>${opt}</option>`).join('')
         : `<option value="">أضف شخص أولاً</option>`;
 
       const payActionHtml = !isSettled
@@ -1027,7 +1127,7 @@
       tbody.appendChild(tr);
     });
 
-    renderHolderTotalsCards('maintHolderTotals', holderTotals, collected);
+    renderHolderTotalsCards('maintHolderTotals', maintPeople, holderTotals, collected);
     document.getElementById('m-collected').textContent = `${collected.toLocaleString()} ج.م`;
     document.getElementById('m-remaining').textContent = `${remainingTotal.toLocaleString()} ج.م`;
     document.getElementById('m-target').textContent = `${target.toLocaleString()} ج.م`;
@@ -1074,10 +1174,10 @@
   }
 
   function addExpense() {
-    ensureCollectorsStructure();
+    ensurePeopleListsStructure();
     const date = document.getElementById('expDate').value;
     const category = document.getElementById('expCategory').value;
-    const paidBy = document.getElementById('expPayerSelect').value || (db.collectorsList[0] || '');
+    const paidBy = document.getElementById('expPayerSelect').value || (db.expensePeople[0] || '');
     const amount = parseFloat(document.getElementById('expAmount').value);
     const note = document.getElementById('expNote').value.trim();
 
@@ -1113,7 +1213,7 @@
   }
 
   function renderExpenses() {
-    refreshCollectorDropdowns();
+    refreshSectionDropdowns('expenses');
     const activeMonthKey = getSelectedExpenseMonthKey();
     const monthText = document.getElementById('expSelMonth').selectedOptions[0].textContent;
     const yearText = document.getElementById('expSelYear').value;
@@ -1136,12 +1236,12 @@
 
     const tbody = document.getElementById('expensesTable');
     tbody.innerHTML = '';
-    const collectorsList = getAllCollectors();
+    const expPeople = getPeopleForSection('expenses');
 
     visibleExpenses.forEach(e => {
       const currentPayer = getExpensePayer(e);
-      const payerOptionsHtml = collectorsList.length
-        ? collectorsList.map(opt => `<option value="${opt}" ${currentPayer === opt ? 'selected' : ''}>${opt}</option>`).join('')
+      const payerOptionsHtml = expPeople.length
+        ? expPeople.map(opt => `<option value="${opt}" ${currentPayer === opt ? 'selected' : ''}>${opt}</option>`).join('')
         : `<option value="">أضف شخص أولاً</option>`;
 
       const tr = document.createElement('tr');
@@ -1249,7 +1349,7 @@
   }
 
   function renderProjectTable() {
-    refreshCollectorDropdowns();
+    refreshSectionDropdowns('projects');
     const id = document.getElementById('projectSelector').value;
     const proj = db.projects.find(p => p.id === id);
     if (!proj) return;
@@ -1268,9 +1368,9 @@
     tbody.innerHTML = '';
 
     let totalReq = 0, totalPaid = 0;
-    const collectorsList = getAllCollectors();
+    const projPeople = getPeopleForSection('projects');
     const holderTotals = {};
-    collectorsList.forEach(name => { holderTotals[name] = 0; });
+    projPeople.forEach(name => { holderTotals[name] = 0; });
 
     allProjectUnits.forEach(item => {
       const apt = db.apartments[item.num];
@@ -1295,8 +1395,8 @@
       if (collectorFilter !== 'all' && collector !== collectorFilter) return;
       if (search && !item.num.includes(search) && !item.label.includes(search) && !(apt.name || '').includes(search)) return;
 
-      const collectorOptionsHtml = collectorsList.length
-        ? collectorsList.map(opt => `<option value="${opt}" ${collector === opt ? 'selected' : ''}>${opt}</option>`).join('')
+      const collectorOptionsHtml = projPeople.length
+        ? projPeople.map(opt => `<option value="${opt}" ${collector === opt ? 'selected' : ''}>${opt}</option>`).join('')
         : `<option value="">أضف شخص أولاً</option>`;
 
       const payActionHtml = rem > 0
@@ -1331,7 +1431,7 @@
       tbody.appendChild(tr);
     });
 
-    renderHolderTotalsCards('projHolderTotals', holderTotals, totalPaid);
+    renderHolderTotalsCards('projHolderTotals', projPeople, holderTotals, totalPaid);
     document.getElementById('p-collected').textContent = `${totalPaid.toLocaleString()} ج.م`;
     document.getElementById('p-remaining').textContent = `${(totalReq - totalPaid).toLocaleString()} ج.م`;
     document.getElementById('p-unit-cost').textContent = `${(proj.defaultAmount || 0).toLocaleString()} ج.م`;
