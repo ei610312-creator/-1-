@@ -45,8 +45,17 @@
   .stat-box.green { border-color: var(--success); }
   .stat-box.red { border-color: var(--danger); }
   .stat-box.orange { border-color: var(--warning); }
+  .stat-box.total-all { background: #eff6ff; border-color: #1e3a8a; }
   .stat-box h3 { margin: 0 0 5px 0; font-size: 0.85rem; color: #64748b; }
   .stat-box .val { font-size: 1.15rem; font-weight: bold; }
+
+  .holder-summary-box {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;
+    padding: 12px; margin-bottom: 14px;
+  }
+  .holder-summary-title {
+    font-weight: bold; color: var(--primary); margin-bottom: 10px; font-size: 0.95rem;
+  }
 
   .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
   select, input, button.btn { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; background: white; }
@@ -156,10 +165,15 @@
           <option value="all">وصلت مين: الكل</option>
         </select>
         <span style="display:inline-flex; gap:5px; align-items:center;">
-          <input type="text" id="newMaintCollectorInput" placeholder="اسم مستلم جديد..." style="width:140px;">
+          <input type="text" id="newMaintCollectorInput" placeholder="اسم شخص جديد..." style="width:140px;">
           <button type="button" class="btn" style="padding:6px 10px; font-size:0.82rem;" onclick="addNewCollector('maintenance')">+ إضافة شخص</button>
         </span>
         <input type="text" id="searchApt" placeholder="بحث برقم الشقة أو الاسم..." onkeyup="renderMaintenance()" style="flex:1; min-width:150px;">
+      </div>
+
+      <div class="holder-summary-box">
+        <div class="holder-summary-title">💼 إجمالي المحصّل مع كل شخص في الشهر + إجمالي الكل:</div>
+        <div class="stats-grid" id="maintHolderTotals" style="margin-bottom:0;"></div>
       </div>
 
       <div class="stats-grid">
@@ -342,6 +356,11 @@
         <span style="font-size:0.8rem; color:#475569;">يتم خصم المدفوع من هذا المبلغ تلقائياً لحساب المتبقي على كل شقة أو محل.</span>
       </div>
 
+      <div class="holder-summary-box">
+        <div class="holder-summary-title">💼 إجمالي اللي أخده كل شخص في البند + إجمالي الكل:</div>
+        <div class="stats-grid" id="projHolderTotals" style="margin-bottom:0;"></div>
+      </div>
+
       <div class="stats-grid">
         <div class="stat-box green">
           <h3>المحصّل للبند</h3>
@@ -372,7 +391,7 @@
           <option value="all">وصلت مين: الكل</option>
         </select>
         <span style="display:inline-flex; gap:5px; align-items:center;">
-          <input type="text" id="newProjCollectorInput" placeholder="اسم مستلم جديد..." style="width:140px;">
+          <input type="text" id="newProjCollectorInput" placeholder="اسم شخص جديد..." style="width:140px;">
           <button type="button" class="btn" style="padding:6px 10px; font-size:0.82rem;" onclick="addNewCollector('projects')">+ إضافة شخص</button>
         </span>
         <input type="text" id="projSearch" placeholder="بحث برقم الشقة أو المحل أو الاسم..." onkeyup="renderProjectTable()" style="flex:1; min-width:150px;">
@@ -584,6 +603,32 @@
     renderExpenses();
     renderProjectTable();
     alert(`تمت إضافة "${newName}" إلى القائمة بنجاح.`);
+  }
+
+  function renderHolderTotalsCards(containerId, totalsByHolder, grandTotal) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const list = getAllCollectors();
+
+    const cardsHtml = list.map((name, idx) => {
+      const amt = totalsByHolder[name] || 0;
+      const colorClass = idx === 0 ? 'stat-box' : 'stat-box green';
+      return `
+        <div class="${colorClass}">
+          <h3>إجمالي ${name}</h3>
+          <div class="val">${amt.toLocaleString()} ج.م</div>
+        </div>
+      `;
+    }).join('');
+
+    const grandHtml = `
+      <div class="stat-box total-all">
+        <h3>إجمالي الكل</h3>
+        <div class="val" style="color:var(--primary);">${grandTotal.toLocaleString()} ج.م</div>
+      </div>
+    `;
+
+    container.innerHTML = cardsHtml + grandHtml;
   }
 
   function getMaintenanceCollector(monthKey, aptNum) {
@@ -836,6 +881,8 @@
 
     let collected = 0, target = 0, remainingTotal = 0, settledCount = 0;
     const collectorsList = getAllCollectors();
+    const holderTotals = {};
+    collectorsList.forEach(name => { holderTotals[name] = 0; });
 
     maintenanceApts.forEach(item => {
       const apt = db.apartments[item.num];
@@ -847,6 +894,10 @@
 
       target += fee;
       collected += paid;
+      if (paid > 0) {
+        if (holderTotals[collector] === undefined) holderTotals[collector] = 0;
+        holderTotals[collector] += paid;
+      }
       if (diff > 0) remainingTotal += diff;
       if (isSettled) settledCount++;
 
@@ -902,6 +953,7 @@
       tbody.appendChild(tr);
     });
 
+    renderHolderTotalsCards('maintHolderTotals', holderTotals, collected);
     document.getElementById('m-collected').textContent = `${collected.toLocaleString()} ج.م`;
     document.getElementById('m-remaining').textContent = `${remainingTotal.toLocaleString()} ج.م`;
     document.getElementById('m-target').textContent = `${target.toLocaleString()} ج.م`;
@@ -1143,6 +1195,8 @@
 
     let totalReq = 0, totalPaid = 0;
     const collectorsList = getAllCollectors();
+    const holderTotals = {};
+    collectorsList.forEach(name => { holderTotals[name] = 0; });
 
     allProjectUnits.forEach(item => {
       const apt = db.apartments[item.num];
@@ -1154,6 +1208,10 @@
 
       totalReq += req;
       totalPaid += paid;
+      if (paid > 0) {
+        if (holderTotals[collector] === undefined) holderTotals[collector] = 0;
+        holderTotals[collector] += paid;
+      }
 
       if (floorFilter === 'apartments' && item.isShop) return;
       if (floorFilter === 'shops' && !item.isShop) return;
@@ -1199,6 +1257,7 @@
       tbody.appendChild(tr);
     });
 
+    renderHolderTotalsCards('projHolderTotals', holderTotals, totalPaid);
     document.getElementById('p-collected').textContent = `${totalPaid.toLocaleString()} ج.م`;
     document.getElementById('p-remaining').textContent = `${(totalReq - totalPaid).toLocaleString()} ج.م`;
     document.getElementById('p-unit-cost').textContent = `${(proj.defaultAmount || 0).toLocaleString()} ج.م`;
