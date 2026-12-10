@@ -26,7 +26,7 @@
   body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 60px; -webkit-tap-highlight-color: transparent; }
   
   header { background: var(--primary); color: white; padding: 14px 15px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.15); position: sticky; top: 0; z-index: 100; }
-  header h1 { margin: 0; font-size: 1.2rem; }
+  header h1 { margin: 0; font-size: 1.15rem; }
   .sync-bar { font-size: 0.78rem; margin-top: 5px; opacity: 0.95; }
   nav { display: flex; justify-content: space-around; background: #172554; overflow-x: auto; }
   nav button {
@@ -40,7 +40,7 @@
   .section.active { display: block; }
   .card { background: var(--card); border-radius: 10px; padding: 14px; margin-bottom: 15px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
   
-  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 15px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 15px; }
   .stat-box { background: white; padding: 12px; border-radius: 8px; border-right: 4px solid var(--secondary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
   .stat-box.green { border-color: var(--success); }
   .stat-box.red { border-color: var(--danger); }
@@ -49,11 +49,17 @@
   .stat-box .val { font-size: 1.2rem; font-weight: bold; }
 
   .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
-  select, input, button.btn { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; }
+  select, input, button.btn { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; background: white; }
   button.btn { background: var(--secondary); color: white; border: none; cursor: pointer; font-weight: bold; }
   button.btn:active { transform: scale(0.98); }
   button.btn-success { background: var(--success); }
   button.btn-danger { background: var(--danger); }
+
+  .month-banner {
+    background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px;
+    padding: 10px 12px; margin-bottom: 12px; display: flex; gap: 8px;
+    flex-wrap: wrap; align-items: center;
+  }
 
   .fixed-rate-box {
     background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px;
@@ -89,8 +95,8 @@
 <body>
 
 <header>
-  <h1>🏢 إدارة حسابات العمارة (108 شقة + 13 محل)</h1>
-  <div class="sync-bar" id="syncStatus">🔄 جاري الاتصال...</div>
+  <h1>🏢 إدارة حسابات العمارة (108 شقة)</h1>
+  <div class="sync-bar" id="syncStatus">📱 وضع محلي</div>
 </header>
 
 <nav>
@@ -102,11 +108,35 @@
 
 <div class="container">
 
-  <!-- ==================== 1. دفتر الصيانة الشهري (108 شقة فقط) ==================== -->
+  <!-- ==================== 1. دفتر الصيانة الشهري (108 شقة فقط - كل شهر منفصل) ==================== -->
   <div id="maintenance" class="section active">
     <div class="card">
+      <div class="month-banner">
+        <label><strong>📅 اختر الشهر:</strong></label>
+        <select id="selMonth" onchange="renderMaintenance()" style="font-weight:bold; color:var(--primary);">
+          <option value="01">شهر 1 (يناير)</option>
+          <option value="02">شهر 2 (فبراير)</option>
+          <option value="03">شهر 3 (مارس)</option>
+          <option value="04">شهر 4 (أبريل)</option>
+          <option value="05">شهر 5 (مايو)</option>
+          <option value="06">شهر 6 (يونيو)</option>
+          <option value="07">شهر 7 (يوليو)</option>
+          <option value="08">شهر 8 (أغسطس)</option>
+          <option value="09">شهر 9 (سبتمبر)</option>
+          <option value="10">شهر 10 (أكتوبر)</option>
+          <option value="11">شهر 11 (نوفمبر)</option>
+          <option value="12">شهر 12 (ديسمبر)</option>
+        </select>
+        <select id="selYear" onchange="renderMaintenance()" style="font-weight:bold; color:var(--primary);">
+          <option value="2025">2025</option>
+          <option value="2026">2026</option>
+          <option value="2027">2027</option>
+          <option value="2028">2028</option>
+        </select>
+        <span id="activeMonthLabel" style="font-weight:bold; color:var(--secondary); margin-right:auto;"></span>
+      </div>
+
       <div class="controls">
-        <input type="month" id="currentMonth" onchange="renderMaintenance()">
         <select id="floorFilter" onchange="renderMaintenance()">
           <option value="all">كل الأدوار (1-12)</option>
         </select>
@@ -307,7 +337,6 @@
 
 <script>
   // ضع هنا رابط قاعدة بيانات Firebase Realtime Database الخاص بك (بدون سلاش في الآخر)
-  // مثال: const FIREBASE_DB_URL = "https://emara-app-default-rtdb.firebaseio.com";
   const FIREBASE_DB_URL = "";
 
   (function setupPWA() {
@@ -326,7 +355,7 @@
     document.getElementById('manifest-link').href = URL.createObjectURL(blob);
   })();
 
-  const STORAGE_KEY = 'emara_app_data_v5';
+  const STORAGE_KEY = 'emara_app_data_v6';
   function getDefaultDB() {
     return {
       apartments: {},
@@ -339,7 +368,26 @@
     };
   }
 
-  let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || getDefaultDB();
+  function loadInitialDB() {
+    const current = localStorage.getItem(STORAGE_KEY);
+    if (current) return JSON.parse(current);
+
+    // ترحيل البيانات من النسخ السابقة تلقائياً إن وجدت
+    const oldKeys = ['emara_app_data_v5', 'emara_app_data_v4', 'emara_app_data_v3', 'emara_app_data_v2', 'emara_app_data_v1'];
+    for (const k of oldKeys) {
+      const oldRaw = localStorage.getItem(k);
+      if (oldRaw) {
+        try {
+          const parsed = JSON.parse(oldRaw);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          return parsed;
+        } catch (e) {}
+      }
+    }
+    return getDefaultDB();
+  }
+
+  let db = loadInitialDB();
 
   // 108 شقة للصيانة والمقايسات + 13 محل كاسم فقط للمقايسات
   const maintenanceApts = [];
@@ -363,6 +411,12 @@
     if (!db.apartments[shopKey]) {
       db.apartments[shopKey] = { name: '', phone: '', elevator: false };
     }
+  }
+
+  function getSelectedMonthKey() {
+    const y = document.getElementById('selYear').value;
+    const m = document.getElementById('selMonth').value;
+    return `${y}-${m}`;
   }
 
   function setSyncStatus(text) {
@@ -396,7 +450,7 @@
 
   async function pullFromCloud(showMsg = false) {
     if (!FIREBASE_DB_URL) {
-      setSyncStatus('📱 وضع محلي (أضف رابط Firebase للمزامنة بين أكثر من شخص)');
+      setSyncStatus('📱 وضع محلي (أضف رابط Firebase للمزامنة مع الجميع)');
       return;
     }
     try {
@@ -428,4 +482,443 @@
       });
       if (!res.ok) throw new Error('Push failed');
       setSyncStatus('🟢 متصل ومزامَن لحظياً مع الجميع');
-    } catch (err
+    } catch (err) {
+      setSyncStatus('🟠 لم يتم الرفع للسحابة - تحقق من الإنترنت');
+    }
+  }
+
+  function saveDB() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    updateGlobalStats();
+    pushToCloud();
+  }
+
+  window.onload = async () => {
+    const today = new Date();
+    const yyyy = String(today.getFullYear());
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+
+    const yearSel = document.getElementById('selYear');
+    if ([...yearSel.options].some(o => o.value === yyyy)) {
+      yearSel.value = yyyy;
+    }
+    document.getElementById('selMonth').value = mm;
+    document.getElementById('expDate').value = `${yyyy}-${mm}-${dd}`;
+
+    const floorSelects = [document.getElementById('floorFilter'), document.getElementById('projFloorFilter')];
+    for (let f = 1; f <= 12; f++) {
+      floorSelects.forEach(sel => {
+        let opt = document.createElement('option');
+        opt.value = f;
+        opt.textContent = `الدور ${f}`;
+        sel.appendChild(opt);
+      });
+    }
+
+    refreshAllViews();
+    await pullFromCloud(false);
+
+    if (FIREBASE_DB_URL) {
+      setInterval(() => pullFromCloud(false), 10000);
+    }
+  };
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+    if (tabId === 'maintenance') renderMaintenance();
+    if (tabId === 'expenses') renderExpenses();
+    if (tabId === 'projects') updateProjectSelector();
+  }
+
+  function formatEgyptianPhone(rawPhone) {
+    let cleaned = rawPhone.replace(/\D/g, '');
+    if (!cleaned) return null;
+    if (cleaned.startsWith('01')) {
+      return '2' + cleaned;
+    }
+    return cleaned;
+  }
+
+  function sendWhatsAppMessage(aptNum, messageText) {
+    const apt = db.apartments[aptNum];
+    const phone = formatEgyptianPhone(apt.phone || '');
+    if (!phone) {
+      alert(`يرجى إدخال رقم واتساب لـ (${aptNum}) أولاً!`);
+      return;
+    }
+    const url = `https://wa.me/${phone}?text=${encodeURIComponent(messageText)}`;
+    window.open(url, '_blank');
+  }
+
+  function getAptFee(aptNum) {
+    return db.apartments[aptNum].elevator ? 200 : 100;
+  }
+
+  function renderMaintenance() {
+    const monthKey = getSelectedMonthKey();
+    const monthText = document.getElementById('selMonth').selectedOptions[0].textContent;
+    const yearText = document.getElementById('selYear').value;
+    document.getElementById('activeMonthLabel').textContent = `دفتر: ${monthText} - ${yearText}`;
+
+    const floorFilter = document.getElementById('floorFilter').value;
+    const statusFilter = document.getElementById('statusFilter').value;
+    const search = document.getElementById('searchApt').value.trim();
+
+    if (!db.maintenance[monthKey]) db.maintenance[monthKey] = {};
+    const monthRecord = db.maintenance[monthKey];
+
+    const tbody = document.getElementById('maintenanceTable');
+    tbody.innerHTML = '';
+
+    let collected = 0, target = 0, paidCount = 0;
+
+    maintenanceApts.forEach(item => {
+      const apt = db.apartments[item.num];
+      const fee = getAptFee(item.num);
+      const isPaid = monthRecord[item.num] === true;
+
+      target += fee;
+      if (isPaid) {
+        collected += fee;
+        paidCount++;
+      }
+
+      if (floorFilter !== 'all' && item.floor != floorFilter) return;
+      if (statusFilter === 'paid' && !isPaid) return;
+      if (statusFilter === 'unpaid' && isPaid) return;
+      if (search && !item.num.includes(search) && !(apt.name || '').includes(search)) return;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${item.num}</strong></td>
+        <td><input type="text" class="inline-edit" value="${apt.name || ''}" placeholder="اسم الساكن" onchange="updateAptField('${item.num}', 'name', this.value)"></td>
+        <td><input type="tel" class="inline-edit" style="min-width:110px;" value="${apt.phone || ''}" placeholder="010..." onchange="updateAptField('${item.num}', 'phone', this.value)"></td>
+        <td>
+          <button class="elev-toggle ${apt.elevator ? 'elev-yes' : 'elev-no'}" onclick="toggleElevator('${item.num}')">
+            ${apt.elevator ? '🛗 200' : '🚶 100'}
+          </button>
+        </td>
+        <td><strong>${fee}</strong></td>
+        <td>
+          <button class="paid-btn ${isPaid ? 'is-paid' : 'not-paid'}" onclick="toggleMaintenancePaid('${monthKey}', '${item.num}')">
+            ${isPaid ? '✅ مدفوع' : '❌ لم يدفع'}
+          </button>
+        </td>
+        <td>
+          <button class="wa-btn ${isPaid ? 'receipt' : ''}" onclick="sendMaintenanceWA('${monthKey}', '${item.num}', ${isPaid})">
+            ${isPaid ? '📩 إيصال' : '📲 مطالبة'}
+          </button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById('m-collected').textContent = `${collected.toLocaleString()} ج.م`;
+    document.getElementById('m-remaining').textContent = `${(target - collected).toLocaleString()} ج.م`;
+    document.getElementById('m-target').textContent = `${target.toLocaleString()} ج.م`;
+    document.getElementById('m-count').textContent = `${paidCount} / 108`;
+  }
+
+  function sendMaintenanceWA(monthKey, aptNum, isPaid) {
+    const apt = db.apartments[aptNum];
+    const fee = getAptFee(aptNum);
+    const nameStr = apt.name ? `أستاذ/ ${apt.name}` : `ساكن شقة ${aptNum}`;
+    const elevStr = apt.elevator ? 'شامل اشتراك الأسانسير' : 'بدون اشتراك أسانسير';
+    
+    let msg = '';
+    if (!isPaid) {
+      msg = `السلام عليكم ${nameStr}،\nنحيط سيادتكم علماً بموعد سداد صيانة العمارة عن شهر (${monthKey}) لشقة رقم (${aptNum}).\nالمبلغ المطلوب: *${fee} جنيه* (${elevStr}).\nشاكرين تعاونكم معنا - إدارة اتحاد ملاك العمارة.`;
+    } else {
+      msg = `السلام عليكم ${nameStr}،\nتم استلام مبلغ *${fee} جنيه* قيمة صيانة العمارة عن شهر (${monthKey}) لشقة رقم (${aptNum}).\nشكراً لالتزامكم - إدارة اتحاد ملاك العمارة.`;
+    }
+    sendWhatsAppMessage(aptNum, msg);
+  }
+
+  function updateAptField(aptNum, field, val) {
+    db.apartments[aptNum][field] = val.trim();
+    saveDB();
+  }
+
+  function toggleElevator(aptNum) {
+    db.apartments[aptNum].elevator = !db.apartments[aptNum].elevator;
+    saveDB();
+    renderMaintenance();
+  }
+
+  function toggleMaintenancePaid(monthKey, aptNum) {
+    if (!db.maintenance[monthKey]) db.maintenance[monthKey] = {};
+    db.maintenance[monthKey][aptNum] = !(db.maintenance[monthKey][aptNum] === true);
+    saveDB();
+    renderMaintenance();
+  }
+
+  function addExpense() {
+    const date = document.getElementById('expDate').value;
+    const category = document.getElementById('expCategory').value;
+    const amount = parseFloat(document.getElementById('expAmount').value);
+    const note = document.getElementById('expNote').value.trim();
+
+    if (!date || isNaN(amount) || amount <= 0) {
+      alert('يرجى إدخال التاريخ والمبلغ بشكل صحيح');
+      return;
+    }
+
+    db.expenses.push({ id: Date.now(), date, category, amount, note });
+    db.expenses.sort((a, b) => new Date(b.date) - new Date(a.date));
+    
+    document.getElementById('expAmount').value = '';
+    document.getElementById('expNote').value = '';
+    saveDB();
+    renderExpenses();
+  }
+
+  function deleteExpense(id) {
+    if (!confirm('حذف هذا المصروف؟')) return;
+    db.expenses = db.expenses.filter(e => e.id !== id);
+    saveDB();
+    renderExpenses();
+  }
+
+  function renderExpenses() {
+    const filterSel = document.getElementById('expMonthFilter');
+    const currentFilter = filterSel.value;
+
+    const months = [...new Set(db.expenses.map(e => e.date.substring(0, 7)))].sort().reverse();
+    filterSel.innerHTML = '<option value="all">كل الشهور</option>';
+    months.forEach(m => {
+      let opt = document.createElement('option');
+      opt.value = m; opt.textContent = m;
+      if (m === currentFilter) opt.selected = true;
+      filterSel.appendChild(opt);
+    });
+
+    const tbody = document.getElementById('expensesTable');
+    tbody.innerHTML = '';
+    let filteredTotal = 0;
+
+    db.expenses.forEach(e => {
+      if (currentFilter !== 'all' && !e.date.startsWith(currentFilter)) return;
+      filteredTotal += e.amount;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${e.date}</td>
+        <td><strong>${e.category}</strong></td>
+        <td style="color:var(--danger); font-weight:bold;">${e.amount.toLocaleString()}</td>
+        <td>${e.note || '-'}</td>
+        <td><button class="btn btn-danger" style="padding:4px 8px;" onclick="deleteExpense(${e.id})">X</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById('filtered-exp-total').textContent = `الإجمالي: ${filteredTotal.toLocaleString()} ج.م`;
+    updateGlobalStats();
+  }
+
+  function updateGlobalStats() {
+    let totalIncome = 0;
+    Object.keys(db.maintenance).forEach(month => {
+      Object.keys(db.maintenance[month]).forEach(aptNum => {
+        if (db.maintenance[month][aptNum] === true && db.apartments[aptNum] && !aptNum.startsWith('محل')) {
+          totalIncome += getAptFee(aptNum);
+        }
+      });
+    });
+
+    let totalExpense = db.expenses.reduce((sum, e) => sum + e.amount, 0);
+    let net = totalIncome - totalExpense;
+
+    document.getElementById('total-all-income').textContent = `${totalIncome.toLocaleString()} ج.م`;
+    document.getElementById('total-all-expense').textContent = `${totalExpense.toLocaleString()} ج.م`;
+    const netEl = document.getElementById('net-balance');
+    netEl.textContent = `${net.toLocaleString()} ج.م`;
+    netEl.style.color = net >= 0 ? 'var(--success)' : 'var(--danger)';
+  }
+
+  function createProject() {
+    const name = document.getElementById('newProjName').value.trim();
+    const amount = parseFloat(document.getElementById('newProjAmount').value) || 0;
+    if (!name) {
+      alert('يرجى كتابة اسم البند');
+      return;
+    }
+    const newId = 'proj_' + Date.now();
+    db.projects.push({ id: newId, name: name, defaultAmount: amount, payments: {} });
+    document.getElementById('newProjName').value = '';
+    document.getElementById('newProjAmount').value = '';
+    saveDB();
+    updateProjectSelector(newId);
+  }
+
+  function updateProjectSelector(selectId = null) {
+    const sel = document.getElementById('projectSelector');
+    const card = document.getElementById('projectViewCard');
+    
+    if (!db.projects || db.projects.length === 0) {
+      card.style.display = 'none';
+      return;
+    }
+    card.style.display = 'block';
+    const prevVal = selectId || sel.value;
+    sel.innerHTML = '';
+
+    db.projects.forEach(p => {
+      let opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.name;
+      if (p.id === prevVal) opt.selected = true;
+      sel.appendChild(opt);
+    });
+
+    renderProjectTable();
+  }
+
+  function deleteCurrentProject() {
+    const id = document.getElementById('projectSelector').value;
+    if (!confirm('حذف هذا البند بجميع حساباته؟')) return;
+    db.projects = db.projects.filter(p => p.id !== id);
+    saveDB();
+    updateProjectSelector();
+  }
+
+  function applyFixedAmountToAll() {
+    const id = document.getElementById('projectSelector').value;
+    const proj = db.projects.find(p => p.id === id);
+    if (!proj) return;
+    const newAmount = parseFloat(document.getElementById('fixedProjAmountInput').value);
+    if (isNaN(newAmount) || newAmount < 0) {
+      alert('يرجى إدخال مبلغ صحيح');
+      return;
+    }
+    proj.defaultAmount = newAmount;
+    if (!proj.payments) proj.payments = {};
+    allProjectUnits.forEach(a => {
+      if (!proj.payments[a.num]) proj.payments[a.num] = { req: newAmount, paid: 0 };
+      else proj.payments[a.num].req = newAmount;
+    });
+    saveDB();
+    renderProjectTable();
+    alert(`تم اعتماد المبلغ الثابت (${newAmount.toLocaleString()} ج.م) وحساب المتبقي لكل وحدة.`);
+  }
+
+  function renderProjectTable() {
+    const id = document.getElementById('projectSelector').value;
+    const proj = db.projects.find(p => p.id === id);
+    if (!proj) return;
+
+    if (!proj.payments) proj.payments = {};
+    const fixedInput = document.getElementById('fixedProjAmountInput');
+    if (document.activeElement !== fixedInput) {
+      fixedInput.value = proj.defaultAmount || 0;
+    }
+
+    const floorFilter = document.getElementById('projFloorFilter').value;
+    const statusFilter = document.getElementById('projStatusFilter').value;
+    const search = document.getElementById('projSearch').value.trim();
+    const tbody = document.getElementById('projectTableBody');
+    tbody.innerHTML = '';
+
+    let totalReq = 0, totalPaid = 0;
+
+    allProjectUnits.forEach(item => {
+      const apt = db.apartments[item.num];
+      const pRecord = proj.payments[item.num] || { req: proj.defaultAmount, paid: 0 };
+      const req = pRecord.req !== undefined ? pRecord.req : proj.defaultAmount;
+      const paid = pRecord.paid || 0;
+      const rem = req - paid;
+
+      totalReq += req;
+      totalPaid += paid;
+
+      if (floorFilter === 'apartments' && item.isShop) return;
+      if (floorFilter === 'shops' && !item.isShop) return;
+      if (floorFilter !== 'all' && floorFilter !== 'apartments' && floorFilter !== 'shops' && item.floor != floorFilter) return;
+      if (statusFilter === 'remaining' && rem <= 0) return;
+      if (statusFilter === 'settled' && rem > 0) return;
+      if (search && !item.num.includes(search) && !item.label.includes(search) && !(apt.name || '').includes(search)) return;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${item.label}</strong></td>
+        <td><input type="text" class="inline-edit" value="${apt.name || ''}" placeholder="الاسم" onchange="updateAptField('${item.num}', 'name', this.value)"></td>
+        <td><input type="number" class="inline-edit" style="min-width:75px;" value="${req}" onchange="updateProjAmount('${proj.id}', '${item.num}', 'req', this.value)"></td>
+        <td><input type="number" class="inline-edit" style="min-width:75px; color:var(--success); font-weight:bold;" value="${paid}" onchange="updateProjAmount('${proj.id}', '${item.num}', 'paid', this.value)"></td>
+        <td style="color:${rem > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight:bold;">${rem.toLocaleString()}</td>
+        <td>
+          ${rem > 0 ? `<button class="btn btn-success" style="padding:5px 8px; font-size:0.8rem;" onclick="payFullProject('${proj.id}', '${item.num}', ${req})">سداد</button>` : '✅'}
+        </td>
+        <td>
+          <button class="wa-btn ${rem <= 0 ? 'receipt' : ''}" onclick="sendProjectWA('${proj.id}', '${item.num}', ${req}, ${paid}, ${rem})">
+            ${rem > 0 ? '📲 مطالبة' : '📩 إيصال'}
+          </button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById('p-collected').textContent = `${totalPaid.toLocaleString()} ج.م`;
+    document.getElementById('p-remaining').textContent = `${(totalReq - totalPaid).toLocaleString()} ج.م`;
+    document.getElementById('p-unit-cost').textContent = `${(proj.defaultAmount || 0).toLocaleString()} ج.م`;
+  }
+
+  function sendProjectWA(projId, aptNum, req, paid, rem) {
+    const proj = db.projects.find(p => p.id === projId);
+    const apt = db.apartments[aptNum];
+    const nameStr = apt.name ? `أستاذ/ ${apt.name}` : `مسؤول (${aptNum})`;
+    
+    let msg = '';
+    if (rem > 0) {
+      msg = `السلام عليكم ${nameStr}،\nتذكير بسداد مستحقات بند (*${proj.name}*) لـ (${aptNum}).\n- إجمالي المطلوب: ${req} جنيه\n- المدفوع: ${paid} جنيه\n- المتبقي المطلوب سداده: *${rem} جنيه*\nشاكرين تعاونكم معنا - إدارة اتحاد ملاك العمارة.`;
+    } else {
+      msg = `السلام عليكم ${nameStr}،\nتم سداد كامل مستحقات بند (*${proj.name}*) لـ (${aptNum}) بمبلغ *${paid} جنيه*.\nشكراً لتعاونكم - إدارة اتحاد ملاك العمارة.`;
+    }
+    sendWhatsAppMessage(aptNum, msg);
+  }
+
+  function updateProjAmount(projId, aptNum, field, val) {
+    const proj = db.projects.find(p => p.id === projId);
+    if (!proj.payments) proj.payments = {};
+    if (!proj.payments[aptNum]) proj.payments[aptNum] = { req: proj.defaultAmount, paid: 0 };
+    proj.payments[aptNum][field] = parseFloat(val) || 0;
+    saveDB();
+    renderProjectTable();
+  }
+
+  function payFullProject(projId, aptNum, reqAmount) {
+    updateProjAmount(projId, aptNum, 'paid', reqAmount);
+  }
+
+  function exportData() {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
+    const dlAnchor = document.createElement('a');
+    dlAnchor.setAttribute("href", dataStr);
+    dlAnchor.setAttribute("download", `حسابات_العمارة_${new Date().toISOString().slice(0,10)}.json`);
+    document.body.appendChild(dlAnchor);
+    dlAnchor.click();
+    dlAnchor.remove();
+  }
+
+  function importData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        db = normalizeRemoteDB(JSON.parse(e.target.result));
+        saveDB();
+        alert('تم استرجاع البيانات ومزامنتها بنجاح!');
+        location.reload();
+      } catch (err) {
+        alert('ملف غير صالح!');
+      }
+    };
+    reader.readAsText(file);
+  }
+</script>
+
+</body>
+</html>
