@@ -115,10 +115,93 @@
 
 <div class="container">
 
-  <!-- ==================== 1. دفتر الصيانة الشهري (108 شقة فقط - سداد/إلغاء زي المقايسة + وصلت مين) ==================== -->
+  <!-- ==================== 1. دفتر الصيانة الشهري ==================== -->
   <div id="maintenance" class="section active">
     <div class="card">
       <div class="month-banner">
         <label><strong>📅 اختر الشهر:</strong></label>
         <select id="selMonth" onchange="renderMaintenance()" style="font-weight:bold; color:var(--primary);">
-          <option value="01">شهر 1
+          <option value="01">شهر 1 (يناير)</option>
+          <option value="02">شهر 2 (فبراير)</option>
+          <option value="03">شهر 3 (مارس)</option>
+          <option value="04">شهر 4 (أبريل)</option>
+          <option value="05">شهر 5 (مايو)</option>
+          <option value="06">شهر 6 (يونيو)</option>
+          <option value="07">شهر 7 (يوليو)</option>
+          <option value="08">شهر 8 (أغسطس)</option>
+          <option value="09">شهر 9 (سبتمبر)</option>
+          <option value="10">شهر 10 (أكتوبر)</option>
+          <option value="11">شهر 11 (نوفمبر)</option>
+          <option value="12">شهر 12 (ديسمبر)</option>
+        </select>
+        <select id="selYear" onchange="renderMaintenance()" style="font-weight:bold; color:var(--primary);">
+          <option value="2025">2025</option>
+          <option value="2026">2026</option>
+          <option value="2027">2027</option>
+          <option value="2028">2028</option>
+        </select>
+        <span id="activeMonthLabel" style="font-weight:bold; color:var(--secondary); margin-right:auto;"></span>
+      </div>
+
+      <div class="controls">
+        <select id="floorFilter" onchange="renderMaintenance()">
+          <option value="all">كل الأدوار (1-12)</option>
+        </select>
+        <select id="statusFilter" onchange="renderMaintenance()">
+          <option value="all">الكل</option>
+          <option value="unpaid">لم يدفع / متبقي</option>
+          <option value="paid">تم الدفع</option>
+        </select>
+        <select id="collectorFilter" onchange="renderMaintenance()">
+          <option value="all">وصلت مين: الكل</option>
+          <option value="محفظة العماره">محفظة العماره</option>
+          <option value="اسلام">اسلام</option>
+          <option value="ربيع">ربيع</option>
+          <option value="محمد عبدالستار">محمد عبدالستار</option>
+        </select>
+        <input type="text" id="searchApt" placeholder="بحث برقم الشقة أو الاسم..." onkeyup="renderMaintenance()" style="flex:1; min-width:150px;">
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box green">
+          <h3>المحصّل هذا الشهر</h3>
+          <div class="val" id="m-collected">0 ج.م</div>
+        </div>
+        <div class="stat-box red">
+          <h3>المتبقي على الشقق</h3>
+          <div class="val" id="m-remaining">0 ج.م</div>
+        </div>
+        <div class="stat-box">
+          <h3>المستهدف الشهري</h3>
+          <div class="val" id="m-target">0 ج.م</div>
+        </div>
+        <div class="stat-box orange">
+          <h3>الشقق المسددة</h3>
+          <div class="val" id="m-count">0 / 108</div>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>شقة</th>
+              <th>الاسم</th>
+              <th>رقم الواتساب</th>
+              <th>الأسانسير</th>
+              <th>المطلوب</th>
+              <th>المدفوع</th>
+              <th>المتبقي</th>
+              <th>وصلت مين</th>
+              <th>سداد / إلغاء</th>
+              <th>واتساب</th>
+            </tr>
+          </thead>
+          <tbody id="maintenanceTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. المصروفات والفائض ==================== -->
+  
